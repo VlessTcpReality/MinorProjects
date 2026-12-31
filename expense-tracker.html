@@ -7,65 +7,80 @@
 <title>Трекер расходов</title>
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--accent:light-dark(#0b5d4b,#86dcc2);--line:light-dark(#66736f,#8b9a95);--danger:light-dark(#a1161d,#ffaaa5)}
+:root{color-scheme:light dark;--bg:light-dark(#f1f6f5,#0e1614);--surface:light-dark(#fff,#18231f);--text:light-dark(#13211e,#ecf5f2);--muted:light-dark(#465955,#adc2bc);--line:light-dark(#c3d5d1,#35504a);--accent:light-dark(#0f766e,#5eead4);--on-accent:light-dark(#fff,#042f2a);--soft:light-dark(#ddf1ed,#163b35);--danger:light-dark(#b42318,#fda29b);--danger-soft:light-dark(#fef0ee,#3b1d1a);--radius:.9rem;--shadow:0 .25rem 1rem #0002}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;font:1rem/1.45 system-ui,sans-serif;background:Canvas;color:CanvasText}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;font:1rem/1.45 system-ui,sans-serif;background:var(--bg);color:var(--text)}
 main{flex:1;overflow:auto;padding:max(1rem,env(safe-area-inset-top)) .75rem 1rem}
 main>*,.bar>div{max-width:44rem;margin-inline:auto}
-h1{font-size:1.6rem;margin-block:0 1rem}
-h2{font-size:1.25rem}
-.total{position:relative;margin:0;display:flex;justify-content:space-between;align-items:center;gap:.75rem;border:1px solid var(--line);padding:.6rem}
-.total+.total{border-top:0}
-.total strong{text-align:end;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-block-end:1rem}
-[aria-selected=true]{background:var(--accent);color:Canvas;font-weight:600}
-.act{cursor:pointer;outline:2px solid var(--accent);outline-offset:-3px}
-td button{width:100%;padding:0;border:0;background:none;color:var(--accent);font-size:inherit;text-decoration:underline}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-dialog{max-height:92dvh;overflow:auto}
-#menu .actions{flex-direction:column}
-fieldset{border:1px solid var(--line);border-radius:.5rem;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:0 0 1rem;padding:.6rem}
-fieldset label{display:flex;gap:.4rem;align-items:center;min-height:2.75rem;font-size:.9rem}
-.wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:clamp(.75rem,3.4vw,.9rem)}
-th,td{border:1px solid var(--line);padding:.4rem .25rem;text-align:start}
-td:nth-child(3),td:nth-child(4){overflow-wrap:anywhere}
-th{color:var(--accent)}
-td:nth-child(2){white-space:pre}
-input,select,button{font:inherit;min-height:2.75rem;border:1px solid var(--line);border-radius:.5rem;padding:.4rem .6rem;background:Canvas;color:CanvasText;max-width:100%}
-input[type=radio]{min-height:auto;accent-color:var(--accent)}
-button{cursor:pointer}
-.primary{background:var(--accent);border-color:var(--accent);color:Canvas;font-weight:600}
-.danger{color:var(--danger);border-color:var(--danger)}
+h1{font-size:1.7rem;margin:0}
+h2{font-size:1.2rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-block-end:.75rem}
+.data{display:grid;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.75rem;margin-block-end:1rem;box-shadow:var(--shadow)}
+input,select,button{font:inherit;min-height:2.75rem;max-width:100%;border:1px solid var(--line);border-radius:.75rem;padding:.4rem .7rem;background:var(--surface);color:var(--text)}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--accent)}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.danger{color:var(--danger);background:var(--danger-soft);border-color:var(--danger)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.field{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;margin-block-end:1rem}
+[aria-invalid=true]{border-color:var(--danger);border-width:2px}
+.field{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;margin-block-end:1rem;color:var(--muted)}
 .field>input,.field>select{width:100%;min-width:0}
+button.field{color:var(--text);align-content:center}
+#addTitle{margin-block-end:1rem}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.total{position:relative;display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin:0 0 .6rem;padding:.9rem 1rem;border-radius:var(--radius);background:var(--soft);border:1px solid var(--line);box-shadow:var(--shadow)}
+.total.hero{background:linear-gradient(135deg,#0f766e,#134e4a);border-color:#0f766e;color:#fff}
+.total strong{font-size:1.15rem;text-align:end;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.25rem;margin-block-end:1rem;background:var(--soft);border-radius:1.1rem}
+.tabs button{background:none;border-color:transparent}
+.tabs [aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+fieldset{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:0 0 1rem;padding:.6rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+fieldset label{display:flex;gap:.4rem;align-items:center;min-height:2.75rem;font-size:.9rem}
+input[type=radio]{min-height:auto;accent-color:var(--accent)}
+.wrap{overflow-x:auto;border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:clamp(.75rem,3.4vw,.9rem)}
+th,td{border:1px solid var(--line);padding:.45rem .3rem;text-align:start}
+th{background:var(--soft)}
+td{hyphens:auto}
+td:nth-child(2){white-space:pre}
+td:nth-child(3),td:nth-child(4){overflow-wrap:anywhere}
+td button{width:100%;padding:0;border:0;background:none;color:var(--accent);font-size:inherit;text-decoration:underline}
+.act{cursor:pointer}
+.act:hover{background:var(--soft)}
+.act td{border-block-color:var(--accent)}
 .cats{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:.4rem;align-items:end;margin-block-end:1rem}
 .cats .field{margin:0}
 .cats button{font-size:.85rem;padding-inline:.25rem}
-.cats select,.cats input{width:100%;min-width:0}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between}
-.bar{border-block-start:1px solid var(--line);padding:.75rem .75rem max(.75rem,env(safe-area-inset-bottom))}
+.bar{background:var(--surface);box-shadow:var(--shadow);border-block-start:1px solid var(--line);padding:.75rem .75rem max(.75rem,env(safe-area-inset-bottom))}
 .bar .actions{flex-wrap:nowrap}
 .bar button{font-size:.9rem}
 .error{color:var(--danger)}
-dialog{width:min(24rem,92vw);border:1px solid var(--line);border-radius:.75rem}
-dialog::backdrop{background:#0008}
-dialog h2{overflow-wrap:anywhere}
+dialog{width:min(24rem,92vw);max-height:92dvh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:1.2rem;box-shadow:var(--shadow)}
+dialog::backdrop{background:#0009}
+dialog h2{overflow-wrap:anywhere;margin-block-start:0}
+#menu .actions{flex-direction:column}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:30rem){main{padding-inline:.4rem}table{font-size:.7rem}th,td{padding:.3rem .1rem}}
-@media(max-width:22.5rem){main{padding-inline:.25rem}table{font-size:.65rem}}
-td{hyphens:auto}
-@media(max-width:22.5rem){.cats{grid-template-columns:.8fr 1.7fr .8fr}.cats button{font-size:.7rem}.cats select{padding-inline:.25rem}}
+@media(max-width:30rem){main{padding-inline:.4rem}table{font-size:.7rem}th,td{padding:.35rem .1rem}.cats{grid-template-columns:.8fr 1.7fr .8fr}}
+@media(max-width:22.5rem){main{padding-inline:.25rem}table{font-size:.65rem}.cats{grid-template-columns:.8fr 1.7fr .8fr}.cats button{font-size:.7rem}.cats select{padding-inline:.25rem}}
 </style>
 </head>
 <body>
 <main>
 <section id="home">
+<div class="head">
 <h1 tabindex="-1" id="homeTitle">Главная</h1>
+<button type="button" id="dataToggle" aria-expanded="false" aria-controls="dataPanel"><span aria-hidden="true">⋮ </span>Данные</button>
+</div>
+<div class="data" id="dataPanel" hidden>
+<button type="button" id="export">Выгрузить данные в файл</button>
+<button type="button" id="import">Загрузить данные из файла</button>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<p id="protect"></p>
+</div>
 <div class="pick"><label class="field">Год<select id="ySel"></select></label><label class="field">Месяц<select id="month"></select></label></div>
-<p class="total"><span class="sr" id="monthText"></span><span id="monthLabel" aria-hidden="true"></span><strong id="monthSum" aria-hidden="true"></strong></p>
+<p class="total hero"><span class="sr" id="monthText"></span><span id="monthLabel" aria-hidden="true"></span><strong id="monthSum" aria-hidden="true"></strong></p>
 <p class="total"><span class="sr" id="periodText"></span><span id="periodLabel" aria-hidden="true"></span><strong id="periodSum" aria-hidden="true"></strong></p>
 <h2 id="tableTitle"></h2>
 <div class="tabs" role="tablist" aria-label="Вид расходов">
@@ -80,6 +95,7 @@ td{hyphens:auto}
 <label><input type="radio" name="sort" value="sum-desc">Сумма: сначала большие</label>
 <label><input type="radio" name="sort" value="sum-asc">Сумма: сначала маленькие</label>
 </fieldset>
+<label class="field">Период расходов<select id="periodSel"></select></label>
 <div class="wrap">
 <table aria-label="Расходы">
 <thead><tr><th scope="col">Период</th><th scope="col">Дата и время</th><th scope="col">Название</th><th scope="col">Категория</th><th scope="col">Сумма</th></tr></thead>
@@ -95,13 +111,13 @@ td{hyphens:auto}
 <button type="button" class="field" id="dateBtn" aria-haspopup="dialog"></button>
 <label class="field">Время<input type="time" id="time"></label>
 <label class="field">Период<input id="period" readonly></label>
-<label class="field"><span id="whatLabel"></span><input id="what" maxlength="60" autocomplete="off" aria-describedby="formError"></label>
+<label class="field"><span id="whatLabel"></span><input id="what" maxlength="60" autocomplete="off"></label>
 <div class="cats">
 <button type="button" id="delCat" class="danger">Удалить категорию</button>
 <label class="field">Категория<select id="category"></select></label>
 <button type="button" id="newCat">Добавить категорию</button>
 </div>
-<label class="field">Сумма, рублей<input id="amount" inputmode="decimal" autocomplete="off" aria-describedby="formError" required></label>
+<label class="field">Сумма, рублей<input id="amount" inputmode="decimal" autocomplete="off" required></label>
 <p class="error" id="formError" role="alert"></p>
 <div class="actions">
 <button class="primary" id="save"></button>
@@ -117,9 +133,9 @@ td{hyphens:auto}
 </div>
 </div>
 <dialog id="catDialog" aria-labelledby="catTitle">
-<form method="dialog" id="catForm">
+<form id="catForm" novalidate>
 <h2 id="catTitle">Новая категория</h2>
-<label class="field">Имя категории<input id="catName" maxlength="40" autocomplete="off" aria-describedby="catError" autofocus></label>
+<label class="field">Имя категории<input id="catName" maxlength="40" autocomplete="off" autofocus></label>
 <p class="error" id="catError" role="alert"></p>
 <div class="actions">
 <button class="primary">Подтвердить</button>
@@ -127,13 +143,10 @@ td{hyphens:auto}
 </div>
 </form>
 </dialog>
-<dialog id="clearDialog" aria-labelledby="clearTitle">
+<dialog id="confirm" aria-labelledby="confirmTitle">
 <form method="dialog">
-<h2 id="clearTitle">Удалить все расходы и категории?</h2>
-<div class="actions">
-<button value="no" autofocus>Отмена</button>
-<button value="yes" class="danger">Да, удалить всё</button>
-</div>
+<h2 id="confirmTitle"></h2>
+<div class="actions"><button value="no" autofocus>Отмена</button><button value="yes" class="danger" id="confirmYes"></button></div>
 </form>
 </dialog>
 <dialog id="dateDialog" aria-labelledby="dateTitle">
@@ -150,9 +163,10 @@ td{hyphens:auto}
 <form method="dialog">
 <h2 id="menuTitle"></h2>
 <div class="actions">
-<button value="move" class="primary">Добавить в текущие расходы</button>
-<button value="date">Перенести на другую дату</button>
-<button value="del" class="danger">Удалить из будущих расходов</button>
+<button value="move" id="mMove" class="primary">Добавить в текущие расходы</button>
+<button value="date" id="mDate">Перенести на другую дату</button>
+<button value="edit">Редактировать</button>
+<button value="del" class="danger" id="mDel"></button>
 <button value="" autofocus>Отмена</button>
 </div>
 </form>
@@ -172,6 +186,8 @@ let month = new Date().getMonth() + 1;
 let picked;
 let moving = null;
 let viewYear = new Date().getFullYear();
+let periodFilter = '';
+let editing = null;
 const plural = new Intl.PluralRules('ru-RU');
 const words = { one: 'рубль', few: 'рубля', many: 'рублей', other: 'рубля' };
 const money = kopecks => {
@@ -183,22 +199,29 @@ const today = () => {
   const now = new Date();
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 };
-const period = iso => {
-  const [year, month, day] = iso.split('-').map(Number);
-  const index = Math.min(5, Math.floor((day - 1) / 5));
+const periodIndex = iso => Math.min(5, Math.floor((Number(iso.slice(8)) - 1) / 5));
+const periodLabel = (year, month, index) => {
   const start = index * 5 + 1;
   const end = index === 5 ? new Date(year, month, 0).getDate() : start + 4;
-  return { key: `${iso.slice(0, 7)}-${index}`, label: `с ${start} по ${end} ${ofMonth[month - 1]}` };
+  return `с ${start} по ${end} ${ofMonth[month - 1]}`;
 };
+const period = iso => periodLabel(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)), periodIndex(iso));
 const sorters = {
   'date-desc': (a, b) => stamp(b).localeCompare(stamp(a)) || b.id - a.id,
   'date-asc': (a, b) => stamp(a).localeCompare(stamp(b)) || a.id - b.id,
   'sum-desc': (a, b) => b.kopecks - a.kopecks,
   'sum-asc': (a, b) => a.kopecks - b.kopecks
 };
+let showTimer;
+let hideTimer;
 const announce = text => {
+  clearTimeout(showTimer);
+  clearTimeout(hideTimer);
   $('status').textContent = '';
-  setTimeout(() => { $('status').textContent = text; }, 300);
+  showTimer = setTimeout(() => {
+    $('status').textContent = text;
+    hideTimer = setTimeout(() => { $('status').textContent = ''; }, 7000);
+  }, 300);
 };
 let db;
 const connect = () => new Promise((resolve, reject) => {
@@ -220,50 +243,58 @@ const all = store => run(store, 'readonly', tx => tx.objectStore(store).getAll()
 
 async function render() {
   const now = today();
-  const year = Number(now.slice(0, 4));
-  $('ySel').replaceChildren(...[year - 1, year, year + 1].map(y => new Option(y, y)));
+  const thisYear = Number(now.slice(0, 4));
+  if (Math.abs(viewYear - thisYear) > 1) {
+    goTo(now);
+  }
+  $('ySel').replaceChildren(...[thisYear - 1, thisYear, thisYear + 1].map(y => new Option(y, y)));
   $('ySel').value = viewYear;
   const prefix = `${viewYear}-${pad(month)}`;
-  const inMonthList = (await all('expenses')).filter(e => e.date.startsWith(prefix));
-  const spent = inMonthList.filter(e => !e.planned);
-  const current = period(future ? `${prefix}-${now.slice(8)}` : now.startsWith(prefix) ? now : spent.map(e => e.date).sort().at(-1) ?? `${prefix}-01`);
-  const total = list => money(list.reduce((sum, item) => sum + item.kopecks, 0));
-  const counted = future ? inMonthList.filter(e => e.planned) : spent;
+  const list = (await all('expenses')).filter(e => e.date.startsWith(prefix) && Boolean(e.planned) === future);
+  $('periodSel').replaceChildren(new Option('Все периоды', ''), ...[0, 1, 2, 3, 4, 5].map(i => new Option(periodLabel(viewYear, month, i), i)));
+  $('periodSel').value = periodFilter;
+  const dates = list.map(e => e.date).sort();
+  const nearest = future ? dates[0] : dates.at(-1);
+  const auto = now.startsWith(prefix) ? periodIndex(now) : nearest ? periodIndex(nearest) : 0;
+  const index = periodFilter === '' ? auto : Number(periodFilter);
+  const total = items => money(items.reduce((sum, item) => sum + item.kopecks, 0));
   const head = future ? 'Будущие расходы' : 'Всего потрачено средств';
-  for (const [key, label, list] of [
-    ['month', `${head} в ${inMonth[month - 1]}`, counted],
-    ['period', `${head} за период ${current.label}`, counted.filter(e => period(e.date).key === current.key)]
+  for (const [key, label, items] of [
+    ['month', `${head} в ${inMonth[month - 1]}`, list],
+    ['period', `${head} за период ${periodLabel(viewYear, month, index)}`, list.filter(e => periodIndex(e.date) === index)]
   ]) {
     $(`${key}Label`).textContent = label;
-    $(`${key}Sum`).textContent = total(list);
-    $(`${key}Text`).textContent = `${label}. Итого: ${total(list)}`;
+    $(`${key}Sum`).textContent = total(items);
+    $(`${key}Text`).textContent = `${label}. Итого: ${total(items)}`;
   }
   $('tableTitle').textContent = `Таблица ${future ? 'будущих' : 'текущих'} расходов`;
   $('first').textContent = `Дата: сначала ${future ? 'ближайшие' : 'новые'}`;
   $('second').textContent = `Дата: сначала ${future ? 'дальние' : 'старые'}`;
+  $('first').previousElementSibling.value = future ? 'date-asc' : 'date-desc';
+  $('second').previousElementSibling.value = future ? 'date-desc' : 'date-asc';
   $('open').textContent = future ? 'Добавить будущие расходы' : 'Добавить расходы';
   const sort = document.querySelector('[name=sort]:checked').value;
-  const list = inMonthList.filter(e => Boolean(e.planned) === future).sort(sorters[sort]);
-  if (future && sort.startsWith('date')) list.reverse();
-  const rows = list.map(item => {
+  const shown = list.filter(e => periodFilter === '' || periodIndex(e.date) === index).sort(sorters[sort]);
+  const rows = shown.map(item => {
     const row = document.createElement('tr');
-    for (const text of [period(item.date).label, `${human(item.date)}\n${item.time ?? ''}`, item.name ?? 'Без названия', item.category, money(item.kopecks)]) {
+    const name = item.name ?? 'Без названия';
+    for (const text of [period(item.date), `${human(item.date)}\n${item.time ?? ''}`, name, item.category, money(item.kopecks)]) {
       row.insertCell().textContent = text;
     }
-    if (future) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item.name ?? 'Без названия';
-      button.setAttribute('aria-haspopup', 'dialog');
-      row.cells[2].replaceChildren(button);
-      row.className = 'act';
-      row.onclick = () => {
-        picked = item;
-        $('menuTitle').textContent = `Расход: ${item.name ?? 'Без названия'}, ${money(item.kopecks)}`;
-        $('menu').returnValue = '';
-        $('menu').showModal();
-      };
-    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.setAttribute('aria-haspopup', 'dialog');
+    row.cells[2].replaceChildren(button);
+    row.className = 'act';
+    row.onclick = () => {
+      picked = item;
+      $('menuTitle').textContent = `Расход: ${name}, ${money(item.kopecks)}`;
+      $('mMove').hidden = $('mDate').hidden = !future;
+      $('mDel').textContent = future ? 'Удалить из будущих расходов' : 'Удалить расход';
+      $('menu').returnValue = '';
+      $('menu').showModal();
+    };
     return row;
   });
   if (!rows.length) {
@@ -277,11 +308,44 @@ async function render() {
 }
 
 async function renderCategories(selected) {
-  const names = (await all('categories')).map(c => c.name).sort((a, b) => a.localeCompare(b, 'ru'));
-  $('category').replaceChildren(...(names.length ? names.map(n => new Option(n, n)) : [new Option('Нет категорий', '')]));
+  const saved = (await all('categories')).map(c => c.name);
+  if (selected && !saved.includes(selected)) saved.push(selected);
+  saved.sort((a, b) => a.localeCompare(b, 'ru'));
+  $('category').replaceChildren(...(saved.length ? saved.map(n => new Option(n, n)) : [new Option('Нет категорий', '')]));
   if (selected) $('category').value = selected;
 }
 
+let errorTimer;
+const unmark = (...ids) => {
+  clearTimeout(errorTimer);
+  for (const id of ids) {
+    $(id).removeAttribute('aria-invalid');
+    $(id).removeAttribute('aria-describedby');
+  }
+};
+const mark = (field, errorId, message) => {
+  clearTimeout(errorTimer);
+  $(errorId).textContent = '';
+  errorTimer = setTimeout(() => {
+    $(errorId).textContent = message;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', errorId);
+    field.focus();
+  }, 150);
+};
+const fail = (field, message) => mark(field, 'formError', message);
+const clearForm = () => {
+  unmark('date', 'dateBtn', 'time', 'what', 'category', 'amount');
+  $('formError').textContent = '';
+};
+const ask = (title, yes) => new Promise(resolve => {
+  const dialog = $('confirm');
+  $('confirmTitle').textContent = title;
+  $('confirmYes').textContent = yes;
+  dialog.returnValue = '';
+  dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
+  dialog.showModal();
+});
 const show = adding => {
   $('home').hidden = adding;
   $('bar').hidden = adding;
@@ -290,72 +354,72 @@ const show = adding => {
 };
 const updatePeriod = () => {
   const iso = $('date').value;
-  $('period').value = iso ? period(iso).label : '';
+  $('period').value = iso ? period(iso) : '';
   $('dateBtn').textContent = `Дата: ${human(iso)}, изменить`;
 };
-const fail = (field, message) => {
-  $('formError').textContent = message;
-  field.setAttribute('aria-invalid', 'true');
-  field.focus();
-};
+const firstDay = () => `${Number(today().slice(0, 4)) - 1}-01-01`;
+const lastDay = () => `${Number(today().slice(0, 4)) + 1}-12-31`;
 
-$('open').onclick = async () => {
+const openForm = async (item = null) => {
+  editing = item;
   $('form').reset();
-  $('formError').textContent = '';
-  $('amount').removeAttribute('aria-invalid');
-  $('addTitle').textContent = future ? 'Новый будущий расход' : 'Новый расход';
-  $('save').textContent = future ? 'Добавить будущие расходы' : 'Добавить расходы';
+  clearForm();
+  $('addTitle').textContent = item ? 'Редактирование расхода' : future ? 'Новый будущий расход' : 'Новый расход';
+  $('save').textContent = item ? 'Сохранить изменения' : future ? 'Добавить будущие расходы' : 'Добавить расходы';
   $('whatLabel').textContent = future ? 'Название будущего расхода' : 'Название расхода';
   $('dateField').hidden = future;
   $('dateBtn').hidden = !future;
-  $('date').min = `${Number(today().slice(0, 4)) - 1}-01-01`;
+  $('date').min = firstDay();
   $('date').max = today();
-  $('date').value = today();
-  $('time').value = clock();
+  $('date').value = item?.date ?? today();
+  $('time').value = item ? item.time ?? '' : clock();
+  $('what').value = item?.name ?? '';
+  $('amount').value = item ? String(item.kopecks / 100).replace('.', ',') : '';
   updatePeriod();
-  await renderCategories();
+  await renderCategories(item?.category);
   show(true);
 };
+$('open').onclick = () => openForm();
 $('back').onclick = () => show(false);
 $('date').oninput = updatePeriod;
 $('sort').onchange = render;
+$('periodSel').onchange = () => { periodFilter = $('periodSel').value; render(); };
 
 $('form').onsubmit = async event => {
   event.preventDefault();
-  for (const id of ['date', 'time', 'what', 'category', 'amount']) $(id).removeAttribute('aria-invalid');
+  clearForm();
   const raw = $('amount').value.replace(/\s/g, '').replace(',', '.');
   const kopecks = /^\d{1,9}(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : 0;
   const date = $('date').value;
-  const wrong = !date || (future ? date < today() || date > `${Number(today().slice(0, 4)) + 1}-12-31` : date > today() || date < $('date').min);
+  const wrong = !date || date < firstDay() || (date !== editing?.date && (future ? date < today() || date > lastDay() : date > today()));
   if (wrong) return fail($(future ? 'dateBtn' : 'date'), future ? 'Выберите сегодняшнюю или будущую дату' : 'Дата должна быть не позже сегодня и не раньше прошлого года');
   if (!$('time').value) return fail($('time'), 'Укажите время');
   const name = $('what').value.trim();
   if (!name) return fail($('what'), 'Укажите название');
   if (!$('category').value) return fail($('category'), 'Сначала добавьте категорию');
   if (!kopecks) return fail($('amount'), 'Введите сумму больше нуля, например 250 или 99,90');
-  const item = { date, time: $('time').value, planned: future, name, category: $('category').value, kopecks };
-  await run('expenses', 'readwrite', tx => tx.objectStore('expenses').add(item));
+  const item = { ...editing, date, time: $('time').value, planned: future, name, category: $('category').value, kopecks };
+  const edited = Boolean(editing);
+  await run('expenses', 'readwrite', tx => tx.objectStore('expenses').put(item));
   goTo(date);
   await render();
   show(false);
-  announce(`Добавлено: ${item.category}, ${money(kopecks)}`);
+  announce(edited ? 'Изменения сохранены' : `Добавлено: ${name}, ${money(kopecks)}`);
 };
 
 $('newCat').onclick = () => {
   $('catForm').reset();
+  unmark('catName');
   $('catError').textContent = '';
   $('catDialog').showModal();
 };
 $('catCancel').onclick = () => $('catDialog').close();
 $('catForm').onsubmit = async event => {
   event.preventDefault();
+  unmark('catName');
   const name = $('catName').value.trim();
   const exists = (await all('categories')).some(c => c.name.toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'));
-  if (!name || exists) {
-    $('catError').textContent = name ? 'Такая категория уже есть' : 'Введите имя категории';
-    $('catName').focus();
-    return;
-  }
+  if (!name || exists) return mark($('catName'), 'catError', name ? 'Такая категория уже есть' : 'Введите имя категории');
   await run('categories', 'readwrite', tx => tx.objectStore('categories').add({ name }));
   await renderCategories(name);
   $('catDialog').close();
@@ -365,17 +429,15 @@ $('catForm').onsubmit = async event => {
 $('delCat').onclick = async () => {
   const name = $('category').value;
   if (!name) return announce('Удалять нечего');
+  if (!(await all('categories')).some(c => c.name === name)) return announce(`Категории ${name} уже нет в списке, удалять нечего`);
+  if (!await ask(`Удалить категорию ${name}?`, 'Да, удалить')) return;
   await run('categories', 'readwrite', tx => tx.objectStore('categories').delete(name));
   await renderCategories();
   announce(`Категория ${name} удалена`);
 };
 
-$('clear').onclick = () => {
-  $('clearDialog').returnValue = '';
-  $('clearDialog').showModal();
-};
-$('clearDialog').onclose = async () => {
-  if ($('clearDialog').returnValue !== 'yes') return;
+$('clear').onclick = async () => {
+  if (!await ask('Удалить все расходы и категории?', 'Да, удалить всё')) return;
   await run(['expenses', 'categories'], 'readwrite', tx => {
     tx.objectStore('expenses').clear();
     tx.objectStore('categories').clear();
@@ -384,14 +446,15 @@ $('clearDialog').onclose = async () => {
   announce('Все данные удалены');
 };
 
-$('month').replaceChildren(...names.map((name, i) => new Option(name, i + 1)));
-$('month').value = month;
-$('month').onchange = () => { month = Number($('month').value); render(); };
-$('ySel').onchange = () => { viewYear = Number($('ySel').value); render(); };
 const goTo = iso => {
   [viewYear, month] = iso.split('-').map(Number);
+  periodFilter = '';
   $('month').value = month;
 };
+$('month').replaceChildren(...names.map((name, i) => new Option(name, i + 1)));
+$('month').value = month;
+$('month').onchange = () => { month = Number($('month').value); periodFilter = ''; render(); };
+$('ySel').onchange = () => { viewYear = Number($('ySel').value); periodFilter = ''; render(); };
 
 const selectTab = async next => {
   future = next;
@@ -415,6 +478,7 @@ const openDate = (iso, item = null) => {
   moving = item;
   const now = Number(today().slice(0, 4));
   const [y, m, d] = (iso < today() ? today() : iso).split('-').map(Number);
+  unmark('day', 'mon');
   $('day').value = d;
   $('mon').value = m;
   $('year').replaceChildren(new Option(now, now), new Option(now + 1, now + 1));
@@ -426,14 +490,13 @@ $('dateBtn').onclick = () => openDate($('date').value);
 $('dateCancel').onclick = () => $('dateDialog').close();
 $('dateForm').onsubmit = async event => {
   event.preventDefault();
+  unmark('day', 'mon');
   const year = Number($('year').value);
   const [d, m] = [Number($('day').value), Number($('mon').value)];
   const real = new Date(year, m - 1, d);
   const iso = `${year}-${pad(m)}-${pad(d)}`;
   if (real.getMonth() !== m - 1 || real.getDate() !== d || iso < today()) {
-    $('dateError').textContent = 'Нужна существующая дата: сегодня или позже';
-    $('day').focus();
-    return;
+    return mark($(m >= 1 && m <= 12 ? 'day' : 'mon'), 'dateError', 'Нужна существующая дата: сегодня или позже');
   }
   $('dateDialog').close();
   if (!moving) {
@@ -450,24 +513,103 @@ $('dateForm').onsubmit = async event => {
 
 $('menu').onclose = async () => {
   const action = $('menu').returnValue;
+  const item = picked;
   if (!action) return;
-  if (action === 'date') return openDate(picked.date, picked);
+  if (action === 'date') return openDate(item.date, item);
+  if (action === 'edit') return openForm(item);
+  if (action === 'del' && !await ask(`Удалить расход ${item.name ?? 'Без названия'}?`, 'Да, удалить')) return;
   await run('expenses', 'readwrite', tx => {
     const store = tx.objectStore('expenses');
-    if (action === 'del') return store.delete(picked.id);
-    const late = stamp(picked) > `${today()}T${clock()}`;
-    return store.put({ ...picked, planned: false, ...(late && { date: today(), time: clock() }) });
+    if (action === 'del') return store.delete(item.id);
+    const late = stamp(item) > `${today()}T${clock()}`;
+    return store.put({ ...item, planned: false, ...(late && { date: today(), time: clock() }) });
   });
-  if (action === 'move') goTo(picked.date < today() ? picked.date : today());
+  if (action === 'move') goTo(item.date < today() ? item.date : today());
   await render();
-  $('tabFuture').focus();
-  announce(action === 'del' ? 'Расход удалён из будущих' : 'Расход добавлен в текущие');
+  $(future ? 'tabFuture' : 'tabNow').focus();
+  announce(action === 'del' ? 'Расход удалён' : 'Расход добавлен в текущие');
 };
 
-document.addEventListener('visibilitychange', () => { if (!document.hidden && db) render(); });
+const purge = async () => {
+  const old = (await all('expenses')).filter(e => e.date < firstDay());
+  if (!old.length) return;
+  await run('expenses', 'readwrite', tx => {
+    for (const item of old) tx.objectStore('expenses').delete(item.id);
+  });
+  announce(`Удалены записи старше прошлого года: ${old.length}`);
+};
+
+const protect = async () => {
+  let text = 'Этот браузер не умеет защищать данные от автоочистки';
+  if (navigator.storage?.persist) {
+    try {
+      const granted = await navigator.storage.persisted() || await navigator.storage.persist();
+      text = granted ? 'Защита от автоочистки включена' : 'Браузер пока не включил защиту от автоочистки, выгружайте данные в файл';
+    } catch {
+      text = 'Не удалось запросить защиту от автоочистки';
+    }
+  }
+  $('protect').textContent = text;
+};
+$('dataToggle').onclick = () => {
+  protect();
+  const open = $('dataPanel').hidden;
+  $('dataPanel').hidden = !open;
+  $('dataToggle').setAttribute('aria-expanded', open);
+};
+$('export').onclick = async () => {
+  const data = { app: 'expense-tracker', version: 1, expenses: await all('expenses'), categories: await all('categories') };
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  link.download = `expense-tracker-${today()}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  announce('Файл с данными выгружен');
+};
+const isText = (value, max = 60) => typeof value === 'string' && value.trim() !== '' && value.length <= max;
+const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
+const isExpense = e => isDate(e?.date) && /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(e.time ?? '') && (e.name === undefined || isText(e.name)) && isText(e.category, 40) && Number.isSafeInteger(e.kopecks) && e.kopecks > 0;
+$('import').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const [file] = $('file').files;
+  $('file').value = '';
+  if (!file) return;
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+    if (data.app !== 'expense-tracker' || !data.expenses.every(isExpense) || !data.categories.every(c => isText(c?.name, 40))) throw new Error();
+  } catch {
+    return announce('Не получилось загрузить: это не файл данных трекера или он повреждён');
+  }
+  const items = data.expenses.filter(e => e.date >= firstDay() && e.date <= lastDay());
+  const skipped = data.expenses.length - items.length;
+  if (!items.length) {
+    return announce(`Загружать нечего: ${skipped ? `все записи в файле (${skipped}) не подходят по годам` : 'в файле нет расходов'}. Текущие данные не изменены`);
+  }
+  const note = skipped ? `. Не загрузятся из-за ограничения по годам: ${skipped}` : '';
+  if (!await ask(`Заменить все данные данными из файла? Записей: ${items.length}${note}`, 'Да, заменить')) return;
+  await run(['expenses', 'categories'], 'readwrite', tx => {
+    tx.objectStore('expenses').clear();
+    tx.objectStore('categories').clear();
+    for (const { date, time, planned, name, category, kopecks } of items) {
+      tx.objectStore('expenses').add({ date, time, planned: planned === true, name, category, kopecks });
+    }
+    for (const { name } of data.categories) tx.objectStore('categories').put({ name });
+  });
+  await render();
+  announce(`Данные загружены, записей: ${items.length}`);
+};
+
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !db) return;
+  await purge();
+  await render();
+});
 
 try {
   db = await connect();
+  protect();
+  await purge();
   await render();
 } catch {
   $('tableTitle').textContent = 'Не удалось открыть локальную базу. Проверьте, разрешено ли сайту хранить данные.';
