@@ -4,120 +4,173 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Трекер расходов</title>
+<title>Мой бюджет</title>
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f1f6f5,#0e1614);--surface:light-dark(#fff,#18231f);--text:light-dark(#13211e,#ecf5f2);--muted:light-dark(#465955,#adc2bc);--line:light-dark(#c3d5d1,#35504a);--accent:light-dark(#0f766e,#5eead4);--on-accent:light-dark(#fff,#042f2a);--soft:light-dark(#ddf1ed,#163b35);--danger:light-dark(#b42318,#fda29b);--danger-soft:light-dark(#fef0ee,#3b1d1a);--radius:.9rem;--shadow:0 .25rem 1rem #0002}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f0,#0f1312);--surface:light-dark(#fff,#1a201f);--text:light-dark(#17201e,#eef3f1);--muted:light-dark(#4a5754,#aebcb8);--line:light-dark(#d3dad6,#333f3c);--accent:light-dark(#0f6651,#6fdcbc);--on-accent:light-dark(#fff,#05261d);--soft:light-dark(#e5efeb,#1d332d);--danger:light-dark(#ae2a19,#ffa394);--danger-soft:light-dark(#fdeeeb,#3a1d19);--now:light-dark(#b4441c,#ff9e7a);--future:light-dark(#8a5a00,#f5c35b);--income:var(--accent);--radius:.85rem;--shadow:0 1px 2px #0002,0 .4rem 1rem #0000000d}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;font:1rem/1.45 system-ui,sans-serif;background:var(--bg);color:var(--text)}
-main{flex:1;overflow:auto;padding:max(1rem,env(safe-area-inset-top)) .75rem 1rem}
-main>*,.bar>div{max-width:44rem;margin-inline:auto}
-h1{font-size:1.7rem;margin:0}
-h2{font-size:1.2rem}
-.head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-block-end:.75rem}
-.data{display:grid;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.75rem;margin-block-end:1rem;box-shadow:var(--shadow)}
-input,select,button{font:inherit;min-height:2.75rem;max-width:100%;border:1px solid var(--line);border-radius:.75rem;padding:.4rem .7rem;background:var(--surface);color:var(--text)}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;font:1rem/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text)}
+main{flex:1;overflow:auto;padding:max(1rem,env(safe-area-inset-top)) .75rem 1.25rem}
+main>section,.bar>*{max-width:44rem;margin-inline:auto}
+h1{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;margin:0}
+h2{font-size:1.2rem;margin-block:1.5rem .75rem}
+h3{font-size:1rem;margin:0 0 .6rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-block-end:1rem}
+input,select,button{font:inherit;min-height:2.75rem;max-width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:.4rem .7rem;background:var(--surface);color:var(--text)}
 button{cursor:pointer;font-weight:600}
 button:hover{border-color:var(--accent)}
 .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .danger{color:var(--danger);background:var(--danger-soft);border-color:var(--danger)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-[aria-invalid=true]{border-color:var(--danger);border-width:2px}
+[aria-invalid=true]{border:2px solid var(--danger)}
+svg{width:1.25rem;height:1.25rem;vertical-align:-.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card,.data{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:.9rem;margin-block-end:.75rem}
+.data{display:grid;gap:.5rem}
+.data p{margin:0;color:var(--muted);font-size:.9rem}
 .field{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;margin-block-end:1rem;color:var(--muted)}
 .field>input,.field>select{width:100%;min-width:0}
 button.field{color:var(--text);align-content:center}
-#addTitle{margin-block-end:1rem}
+#addTitle{margin-block-end:1rem;font-size:1.6rem}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.total{position:relative;display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin:0 0 .6rem;padding:.9rem 1rem;border-radius:var(--radius);background:var(--soft);border:1px solid var(--line);box-shadow:var(--shadow)}
-.total.hero{background:linear-gradient(135deg,#0f766e,#134e4a);border-color:#0f766e;color:#fff}
-.total strong{font-size:1.15rem;text-align:end;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.25rem;margin-block-end:1rem;background:var(--soft);border-radius:1.1rem}
-.tabs button{background:none;border-color:transparent}
+.total{--tone:var(--now);position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;margin:0 0 .6rem;padding:.9rem 1rem;background:var(--surface);border:1px solid var(--line);border-inline-start:.4rem solid var(--tone);border-radius:var(--radius);box-shadow:var(--shadow)}
+.total span{flex:1 1 9rem}
+.total strong{margin-inline-start:auto;font-size:1.25rem;color:var(--tone);text-align:end}
+[data-kind=future] .total{--tone:var(--future)}
+[data-kind=income] .total{--tone:var(--income)}
+.total.balance{flex-direction:column;align-items:flex-start;gap:.25rem;background:#123f34;border-color:#123f34;color:#fff;padding:1.25rem}
+.total.balance span{flex:none}
+.total.balance strong{margin:0;font-size:clamp(1.4rem,7vw,2rem);color:#fff;text-align:start}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;padding:.25rem;margin-block-end:1rem;background:var(--soft);border-radius:1.1rem}
+.tabs button{background:none;border-color:transparent;font-size:.85rem;padding-inline:.2rem}
 .tabs [aria-selected=true]{background:var(--accent);color:var(--on-accent)}
-fieldset{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:0 0 1rem;padding:.6rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+fieldset{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .5rem;margin:0 0 1rem;padding:.6rem;min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
 fieldset label{display:flex;gap:.4rem;align-items:center;min-height:2.75rem;font-size:.9rem}
-input[type=radio]{min-height:auto;accent-color:var(--accent)}
+input[type=radio]{min-height:auto;flex:none;accent-color:var(--accent)}
 .wrap{overflow-x:auto;border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
 table{width:100%;border-collapse:collapse;font-size:clamp(.75rem,3.4vw,.9rem)}
-th,td{border:1px solid var(--line);padding:.45rem .3rem;text-align:start}
-th{background:var(--soft)}
-td{hyphens:auto}
-td:nth-child(2){white-space:pre}
-td:nth-child(3),td:nth-child(4){overflow-wrap:anywhere}
+th,td{border:1px solid var(--line);padding:.45rem .3rem;text-align:start;vertical-align:top;hyphens:auto;overflow-wrap:anywhere}
+th{background:var(--soft);overflow-wrap:normal}
+#rows td:nth-child(2){white-space:pre}
+#near td{width:50%}
 td button{width:100%;padding:0;border:0;background:none;color:var(--accent);font-size:inherit;text-decoration:underline}
 .act{cursor:pointer}
 .act:hover{background:var(--soft)}
-.act td{border-block-color:var(--accent)}
+.note{color:var(--muted);margin-block:0 .75rem}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.list li{overflow-wrap:anywhere}
+.meter{display:block;height:.5rem;margin-block-start:.25rem;border-radius:1rem;background:var(--soft);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--accent)}
 .cats{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:.4rem;align-items:end;margin-block-end:1rem}
 .cats .field{margin:0}
 .cats button{font-size:.85rem;padding-inline:.25rem}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between}
-.bar{background:var(--surface);box-shadow:var(--shadow);border-block-start:1px solid var(--line);padding:.75rem .75rem max(.75rem,env(safe-area-inset-bottom))}
-.bar .actions{flex-wrap:nowrap}
-.bar button{font-size:.9rem}
+.bar{background:var(--surface);border-block-start:1px solid var(--line);padding:.6rem .75rem max(.5rem,env(safe-area-inset-bottom))}
+#open{display:block;width:100%;margin-block-end:.5rem}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.nav button{border-color:transparent;font-size:.9rem;color:var(--muted)}
+.nav [aria-selected=true]{background:var(--soft);color:var(--accent)}
 .error{color:var(--danger)}
 dialog{width:min(24rem,92vw);max-height:92dvh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:1.2rem;box-shadow:var(--shadow)}
 dialog::backdrop{background:#0009}
 dialog h2{overflow-wrap:anywhere;margin-block-start:0}
 #menu .actions{flex-direction:column}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:30rem){main{padding-inline:.4rem}table{font-size:.7rem}th,td{padding:.35rem .1rem}.cats{grid-template-columns:.8fr 1.7fr .8fr}}
-@media(max-width:22.5rem){main{padding-inline:.25rem}table{font-size:.65rem}.cats{grid-template-columns:.8fr 1.7fr .8fr}.cats button{font-size:.7rem}.cats select{padding-inline:.25rem}}
+.total .sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:30rem){main{padding-inline:.4rem}#rows,#tableHead{font-size:.7rem}th,td{padding:.35rem .12rem}.cats{grid-template-columns:.8fr 1.7fr .8fr}#regular fieldset{grid-template-columns:1fr}}
+@media(max-width:22.5rem){main{padding-inline:.25rem}#rows,#tableHead{font-size:.65rem}.cats button{font-size:.7rem}.cats select{padding-inline:.25rem}.tabs button{font-size:.75rem}}
 </style>
 </head>
 <body>
 <main>
 <section id="home">
 <div class="head">
-<h1 tabindex="-1" id="homeTitle">Главная</h1>
-<button type="button" id="dataToggle" aria-expanded="false" aria-controls="dataPanel"><span aria-hidden="true">⋮ </span>Данные</button>
+<h1 tabindex="-1" id="pageTitle">Бюджет</h1>
+<button type="button" id="dataToggle" aria-expanded="false" aria-controls="dataPanel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg> Данные</button>
 </div>
 <div class="data" id="dataPanel" hidden>
 <button type="button" id="export">Выгрузить данные в файл</button>
 <button type="button" id="import">Загрузить данные из файла</button>
+<button type="button" id="clear" class="danger">Очистить данные</button>
 <input type="file" id="file" accept="application/json,.json" hidden>
 <p id="protect"></p>
 </div>
 <div class="pick"><label class="field">Год<select id="ySel"></select></label><label class="field">Месяц<select id="month"></select></label></div>
-<p class="total hero"><span class="sr" id="monthText"></span><span id="monthLabel" aria-hidden="true"></span><strong id="monthSum" aria-hidden="true"></strong></p>
+<div id="budget" role="tabpanel" aria-labelledby="navBudget">
+<div id="cards">
+<p class="total"><span class="sr" id="monthText"></span><span id="monthLabel" aria-hidden="true"></span><strong id="monthSum" aria-hidden="true"></strong></p>
 <p class="total"><span class="sr" id="periodText"></span><span id="periodLabel" aria-hidden="true"></span><strong id="periodSum" aria-hidden="true"></strong></p>
-<h2 id="tableTitle"></h2>
-<div class="tabs" role="tablist" aria-label="Вид расходов">
-<button role="tab" aria-roledescription="вкладка" id="tabNow" aria-controls="panel" aria-selected="true">Текущие расходы</button>
-<button role="tab" aria-roledescription="вкладка" id="tabFuture" aria-controls="panel" aria-selected="false" tabindex="-1">Будущие расходы</button>
 </div>
-<div role="tabpanel" id="panel" aria-labelledby="tabNow">
+<h2 id="tableTitle"></h2>
+<div class="tabs" role="tablist" aria-label="Вид записей">
+<button type="button" role="tab" aria-roledescription="вкладка" id="tab-now" aria-controls="panel">Текущие расходы</button>
+<button type="button" role="tab" aria-roledescription="вкладка" id="tab-future" aria-controls="panel">Будущие расходы</button>
+<button type="button" role="tab" aria-roledescription="вкладка" id="tab-income" aria-controls="panel">Доходы</button>
+</div>
+<div role="tabpanel" id="panel">
 <fieldset id="sort">
 <legend>Сортировка</legend>
-<label><input type="radio" name="sort" value="date-desc" checked><span id="first"></span></label>
-<label><input type="radio" name="sort" value="date-asc"><span id="second"></span></label>
+<label><input type="radio" name="sort" checked><span id="first"></span></label>
+<label><input type="radio" name="sort"><span id="second"></span></label>
 <label><input type="radio" name="sort" value="sum-desc">Сумма: сначала большие</label>
 <label><input type="radio" name="sort" value="sum-asc">Сумма: сначала маленькие</label>
 </fieldset>
-<label class="field">Период расходов<select id="periodSel"></select></label>
+<label class="field">Период записей<select id="periodSel"></select></label>
 <div class="wrap">
-<table aria-label="Расходы">
-<thead><tr><th scope="col">Период</th><th scope="col">Дата и время</th><th scope="col">Название</th><th scope="col">Категория</th><th scope="col">Сумма</th></tr></thead>
+<table aria-label="Записи">
+<thead id="tableHead"><tr><th scope="col">Период</th><th scope="col">Дата и время</th><th scope="col">Название</th><th scope="col">Категория</th><th scope="col">Сумма</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
 </div>
 </div>
+</div>
+<div id="stats" role="tabpanel" aria-labelledby="navStats" hidden>
+<label class="field">Период статистики<select id="statsSel"></select></label>
+<p class="total balance"><span class="sr" id="balText"></span><span id="balLabel" aria-hidden="true"></span><strong id="balSum" aria-hidden="true"></strong></p>
+<p class="note" id="balNote"></p>
+<h2>Расходы и доходы</h2>
+<div class="wrap">
+<table aria-label="Ближайшие записи месяца">
+<thead><tr><th scope="col">Расходы</th><th scope="col">Доходы</th></tr></thead>
+<tbody id="near"></tbody>
+</table>
+</div>
+<h2>Подробная статистика</h2>
+<div id="details"></div>
+</div>
 </section>
 <section id="add" hidden>
-<h1 tabindex="-1" id="addTitle">Добавить расходы</h1>
+<h1 tabindex="-1" id="addTitle"></h1>
 <form id="form" novalidate>
 <label class="field" id="dateField">Дата<input type="date" id="date"></label>
 <button type="button" class="field" id="dateBtn" aria-haspopup="dialog"></button>
 <label class="field">Время<input type="time" id="time"></label>
-<label class="field">Период<input id="period" readonly></label>
+<label class="field" id="periodField">Период<input id="period" readonly></label>
+<fieldset id="typeSet">
+<legend>Тип дохода</legend>
+<label><input type="radio" name="type" value="once" checked>Разовый</label>
+<label><input type="radio" name="type" value="regular">Регулярный</label>
+</fieldset>
+<div id="regular">
+<fieldset>
+<legend>Как часто приходит</legend>
+<label><input type="radio" name="freq" value="month" checked>Каждый месяц</label>
+<label><input type="radio" name="freq" value="twoweeks">Каждые 2 недели</label>
+<label><input type="radio" name="freq" value="week">Каждую неделю</label>
+<label><input type="radio" name="freq" value="period">В начале каждого периода</label>
+<label><input type="radio" name="freq" value="s52">Смены 5 через 2</label>
+<label><input type="radio" name="freq" value="s22">Смены 2 через 2</label>
+<label><input type="radio" name="freq" value="s13">Смены сутки через трое</label>
+</fieldset>
+<label class="field">Как долго<select id="months"><option value="1">Только в этом месяце</option><option value="3">3 месяца</option><option value="6">6 месяцев</option><option value="9">9 месяцев</option><option value="12">12 месяцев</option></select></label>
+<p class="note" id="preview"></p>
+</div>
 <label class="field"><span id="whatLabel"></span><input id="what" maxlength="60" autocomplete="off"></label>
 <div class="cats">
 <button type="button" id="delCat" class="danger">Удалить категорию</button>
 <label class="field">Категория<select id="category"></select></label>
 <button type="button" id="newCat">Добавить категорию</button>
 </div>
-<label class="field">Сумма, рублей<input id="amount" inputmode="decimal" autocomplete="off" required></label>
+<label class="field"><span id="amountLabel"></span><input id="amount" inputmode="decimal" autocomplete="off"></label>
 <p class="error" id="formError" role="alert"></p>
 <div class="actions">
 <button class="primary" id="save"></button>
@@ -127,20 +180,20 @@ dialog h2{overflow-wrap:anywhere;margin-block-start:0}
 </section>
 </main>
 <div class="bar" id="bar">
-<div class="actions">
-<button type="button" class="primary" id="open">Добавить расходы</button>
-<button type="button" class="danger" id="clear">Очистить данные</button>
+<button type="button" class="primary" id="open"></button>
+<nav>
+<div class="nav" role="tablist" aria-label="Разделы">
+<button type="button" role="tab" aria-roledescription="вкладка" id="navBudget" aria-controls="budget" aria-selected="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/></svg> Бюджет</button>
+<button type="button" role="tab" aria-roledescription="вкладка" id="navStats" aria-controls="stats" aria-selected="false" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg> Статистика</button>
 </div>
+</nav>
 </div>
 <dialog id="catDialog" aria-labelledby="catTitle">
 <form id="catForm" novalidate>
 <h2 id="catTitle">Новая категория</h2>
 <label class="field">Имя категории<input id="catName" maxlength="40" autocomplete="off" autofocus></label>
 <p class="error" id="catError" role="alert"></p>
-<div class="actions">
-<button class="primary">Подтвердить</button>
-<button type="button" id="catCancel">Отмена</button>
-</div>
+<div class="actions"><button class="primary">Подтвердить</button><button type="button" id="catCancel">Отмена</button></div>
 </form>
 </dialog>
 <dialog id="confirm" aria-labelledby="confirmTitle">
@@ -165,8 +218,10 @@ dialog h2{overflow-wrap:anywhere;margin-block-start:0}
 <div class="actions">
 <button value="move" id="mMove" class="primary">Добавить в текущие расходы</button>
 <button value="date" id="mDate">Перенести на другую дату</button>
-<button value="edit">Редактировать</button>
-<button value="del" class="danger" id="mDel"></button>
+<button value="edit" id="mEdit"></button>
+<button value="editAll" id="mEditAll">Редактировать эту и все следующие</button>
+<button value="del" id="mDel" class="danger"></button>
+<button value="delAll" id="mDelAll" class="danger">Удалить эту и все следующие</button>
 <button value="" autofocus>Отмена</button>
 </div>
 </form>
@@ -174,20 +229,27 @@ dialog h2{overflow-wrap:anywhere;margin-block-start:0}
 <p class="sr" role="status" id="status"></p>
 <script type="module">
 const $ = id => document.getElementById(id);
-const inMonth = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
-const ofMonth = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const names = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const names = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const inMonth = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
+const ofMonth = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const KINDS = {
+  now: { store: 'expenses', cats: 'categories', head: 'Всего потрачено средств', title: 'Таблица текущих расходов', add: 'Добавить расходы', del: 'Удалить расход' },
+  future: { store: 'planned', cats: 'categories', head: 'Будущие расходы', title: 'Таблица будущих расходов', add: 'Добавить будущие расходы', del: 'Удалить из будущих расходов' },
+  income: { store: 'incomes', cats: 'incomeCategories', head: 'Доходы', title: 'Таблица доходов', add: 'Добавить доходы', del: 'Удалить доход' }
+};
+const STORES = ['expenses', 'planned', 'incomes', 'categories', 'incomeCategories'];
 const pad = n => String(n).padStart(2, '0');
+const isoOf = date => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const today = () => isoOf(new Date());
 const clock = () => `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
 const human = iso => iso.split('-').reverse().join('.');
-const stamp = item => `${item.date}T${item.time ?? ''}`;
-let future = false;
-let month = new Date().getMonth() + 1;
-let picked;
-let moving = null;
-let viewYear = new Date().getFullYear();
-let periodFilter = '';
-let editing = null;
+const thisYear = () => Number(today().slice(0, 4));
+const firstDay = () => `${thisYear() - 1}-01-01`;
+const lastDay = () => `${thisYear() + 1}-12-31`;
+const daysIn = (year, month) => new Date(year, month, 0).getDate();
+const periodIndex = iso => Math.min(5, Math.floor((Number(iso.slice(8)) - 1) / 5));
+const periodLabel = (year, month, index) => `с ${index * 5 + 1} по ${index === 5 ? daysIn(year, month) : index * 5 + 5} ${ofMonth[month - 1]}`;
+const period = iso => periodLabel(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)), periodIndex(iso));
 const plural = new Intl.PluralRules('ru-RU');
 const words = { one: 'рубль', few: 'рубля', many: 'рублей', other: 'рубля' };
 const money = kopecks => {
@@ -195,25 +257,33 @@ const money = kopecks => {
   const digits = kopecks % 100 ? 2 : 0;
   return `${value.toLocaleString('ru-RU', { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${words[plural.select(value)]}`;
 };
-const today = () => {
-  const now = new Date();
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-};
-const periodIndex = iso => Math.min(5, Math.floor((Number(iso.slice(8)) - 1) / 5));
-const periodLabel = (year, month, index) => {
-  const start = index * 5 + 1;
-  const end = index === 5 ? new Date(year, month, 0).getDate() : start + 4;
-  return `с ${start} по ${end} ${ofMonth[month - 1]}`;
-};
-const period = iso => periodLabel(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)), periodIndex(iso));
+const sum = list => list.reduce((total, item) => total + item.kopecks, 0);
+const stamp = item => `${item.date}T${item.time ?? ''}`;
+const titleOf = item => item.name ?? 'Без названия';
+const clean = ({ date, time, name, category, kopecks, series }) => ({ date, time, name, category, kopecks, ...(series && { series }) });
 const sorters = {
   'date-desc': (a, b) => stamp(b).localeCompare(stamp(a)) || b.id - a.id,
   'date-asc': (a, b) => stamp(a).localeCompare(stamp(b)) || a.id - b.id,
   'sum-desc': (a, b) => b.kopecks - a.kopecks,
   'sum-asc': (a, b) => a.kopecks - b.kopecks
 };
+
+let db;
+let view = 'budget';
+let kind = 'now';
+let viewYear = thisYear();
+let month = new Date().getMonth() + 1;
+let periodFilter = '';
+let statsPeriod = null;
+let picked;
+let moving = null;
+let editing = null;
+let following = false;
+let busy = false;
 let showTimer;
 let hideTimer;
+let errorTimer;
+
 const announce = text => {
   clearTimeout(showTimer);
   clearTimeout(hideTimer);
@@ -223,14 +293,35 @@ const announce = text => {
     hideTimer = setTimeout(() => { $('status').textContent = ''; }, 7000);
   }, 300);
 };
-let db;
+
 const connect = () => new Promise((resolve, reject) => {
-  const request = indexedDB.open('expense-tracker', 1);
-  request.onupgradeneeded = () => {
-    request.result.createObjectStore('expenses', { keyPath: 'id', autoIncrement: true });
-    request.result.createObjectStore('categories', { keyPath: 'name' });
+  const request = indexedDB.open('expense-tracker', 2);
+  request.onupgradeneeded = event => {
+    const base = request.result;
+    for (const name of STORES) {
+      if (base.objectStoreNames.contains(name)) continue;
+      base.createObjectStore(name, name.endsWith('ategories') ? { keyPath: 'name' } : { keyPath: 'id', autoIncrement: true });
+    }
+    if (event.oldVersion !== 1) return;
+    const tx = request.transaction;
+    tx.objectStore('expenses').openCursor().onsuccess = ({ target }) => {
+      const cursor = target.result;
+      if (!cursor) return;
+      const { planned, id, ...rest } = cursor.value;
+      if (planned) {
+        tx.objectStore('planned').add(rest);
+        cursor.delete();
+      } else {
+        cursor.update({ ...rest, id });
+      }
+      cursor.continue();
+    };
   };
-  request.onsuccess = () => resolve(request.result);
+  request.onblocked = () => { $('tableTitle').textContent = 'Закройте другие вкладки с трекером, чтобы обновить базу'; };
+  request.onsuccess = () => {
+    request.result.onversionchange = () => request.result.close();
+    resolve(request.result);
+  };
   request.onerror = () => reject(request.error);
 });
 const run = (stores, mode, work) => new Promise((resolve, reject) => {
@@ -240,82 +331,236 @@ const run = (stores, mode, work) => new Promise((resolve, reject) => {
   tx.onabort = () => reject(tx.error);
 });
 const all = store => run(store, 'readonly', tx => tx.objectStore(store).getAll());
+const load = async type => (await all(KINDS[type].store)).map(item => ({ ...item, kind: type }));
+
+const element = (tag, text = '', className = '') => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+};
+const setTotal = (key, label, value) => {
+  $(`${key}Label`).textContent = label;
+  $(`${key}Sum`).textContent = money(value);
+  $(`${key}Text`).textContent = `${label}. Итого: ${money(value)}`;
+};
+const fillPeriods = (select, value) => {
+  select.replaceChildren(new Option('Все периоды', ''), ...[0, 1, 2, 3, 4, 5].map(i => new Option(periodLabel(viewYear, month, i), i)));
+  select.value = value;
+};
+const row = cells => {
+  const line = document.createElement('tr');
+  for (const text of cells) line.insertCell().textContent = text;
+  return line;
+};
+const emptyRow = (text, span) => {
+  const line = row([text]);
+  line.cells[0].colSpan = span;
+  return line;
+};
+
+const goTo = iso => {
+  [viewYear, month] = iso.split('-').map(Number);
+  periodFilter = '';
+  statsPeriod = null;
+  $('month').value = month;
+};
 
 async function render() {
   const now = today();
-  const thisYear = Number(now.slice(0, 4));
-  if (Math.abs(viewYear - thisYear) > 1) {
-    goTo(now);
-  }
-  $('ySel').replaceChildren(...[thisYear - 1, thisYear, thisYear + 1].map(y => new Option(y, y)));
+  if (Math.abs(viewYear - thisYear()) > 1) goTo(now);
+  $('ySel').replaceChildren(...[-1, 0, 1].map(shift => new Option(thisYear() + shift, thisYear() + shift)));
   $('ySel').value = viewYear;
+  const stats = view === 'stats';
+  $('pageTitle').textContent = stats ? 'Статистика' : 'Бюджет';
+  $('budget').hidden = stats;
+  $('stats').hidden = !stats;
+  $('open').hidden = stats;
+  await (stats ? renderStats(now) : renderBudget(now));
+}
+
+async function renderBudget(now) {
+  const type = kind;
+  const config = KINDS[type];
   const prefix = `${viewYear}-${pad(month)}`;
-  const list = (await all('expenses')).filter(e => e.date.startsWith(prefix) && Boolean(e.planned) === future);
-  $('periodSel').replaceChildren(new Option('Все периоды', ''), ...[0, 1, 2, 3, 4, 5].map(i => new Option(periodLabel(viewYear, month, i), i)));
-  $('periodSel').value = periodFilter;
-  const dates = list.map(e => e.date).sort();
-  const nearest = future ? dates[0] : dates.at(-1);
+  const list = (await load(type)).filter(item => item.date.startsWith(prefix));
+  fillPeriods($('periodSel'), periodFilter);
+  const dates = list.map(item => item.date).sort();
+  const nearest = type === 'now' ? dates.at(-1) : dates[0];
   const auto = now.startsWith(prefix) ? periodIndex(now) : nearest ? periodIndex(nearest) : 0;
   const index = periodFilter === '' ? auto : Number(periodFilter);
-  const total = items => money(items.reduce((sum, item) => sum + item.kopecks, 0));
-  const head = future ? 'Будущие расходы' : 'Всего потрачено средств';
-  for (const [key, label, items] of [
-    ['month', `${head} в ${inMonth[month - 1]}`, list],
-    ['period', `${head} за период ${periodLabel(viewYear, month, index)}`, list.filter(e => periodIndex(e.date) === index)]
-  ]) {
-    $(`${key}Label`).textContent = label;
-    $(`${key}Sum`).textContent = total(items);
-    $(`${key}Text`).textContent = `${label}. Итого: ${total(items)}`;
+  $('cards').dataset.kind = type;
+  setTotal('month', `${config.head} в ${inMonth[month - 1]}`, sum(list));
+  setTotal('period', `${config.head} за период ${periodLabel(viewYear, month, index)}`, sum(list.filter(item => periodIndex(item.date) === index)));
+  $('tableTitle').textContent = config.title;
+  for (const name of Object.keys(KINDS)) {
+    const active = name === type;
+    $(`tab-${name}`).setAttribute('aria-selected', active);
+    $(`tab-${name}`).tabIndex = active ? 0 : -1;
   }
-  $('tableTitle').textContent = `Таблица ${future ? 'будущих' : 'текущих'} расходов`;
-  $('first').textContent = `Дата: сначала ${future ? 'ближайшие' : 'новые'}`;
-  $('second').textContent = `Дата: сначала ${future ? 'дальние' : 'старые'}`;
-  $('first').previousElementSibling.value = future ? 'date-asc' : 'date-desc';
-  $('second').previousElementSibling.value = future ? 'date-desc' : 'date-asc';
-  $('open').textContent = future ? 'Добавить будущие расходы' : 'Добавить расходы';
+  $('panel').setAttribute('aria-labelledby', `tab-${type}`);
+  const ahead = type === 'future';
+  $('first').textContent = `Дата: сначала ${ahead ? 'ближайшие' : 'новые'}`;
+  $('second').textContent = `Дата: сначала ${ahead ? 'дальние' : 'старые'}`;
+  $('first').previousElementSibling.value = ahead ? 'date-asc' : 'date-desc';
+  $('second').previousElementSibling.value = ahead ? 'date-desc' : 'date-asc';
+  $('open').textContent = config.add;
   const sort = document.querySelector('[name=sort]:checked').value;
-  const shown = list.filter(e => periodFilter === '' || periodIndex(e.date) === index).sort(sorters[sort]);
-  const rows = shown.map(item => {
-    const row = document.createElement('tr');
-    const name = item.name ?? 'Без названия';
-    for (const text of [period(item.date), `${human(item.date)}\n${item.time ?? ''}`, name, item.category, money(item.kopecks)]) {
-      row.insertCell().textContent = text;
-    }
-    const button = document.createElement('button');
+  const lines = list.filter(item => periodFilter === '' || periodIndex(item.date) === index).sort(sorters[sort]).map(item => {
+    const line = row([period(item.date), `${human(item.date)}\n${item.time ?? ''}`, '', item.category, item.kopecks < 1e8 ? money(item.kopecks) : money(item.kopecks).replace(/\s/g, ' ')]);
+    const button = element('button', titleOf(item));
     button.type = 'button';
-    button.textContent = name;
     button.setAttribute('aria-haspopup', 'dialog');
-    row.cells[2].replaceChildren(button);
-    row.className = 'act';
-    row.onclick = () => {
-      picked = item;
-      $('menuTitle').textContent = `Расход: ${name}, ${money(item.kopecks)}`;
-      $('mMove').hidden = $('mDate').hidden = !future;
-      $('mDel').textContent = future ? 'Удалить из будущих расходов' : 'Удалить расход';
-      $('menu').returnValue = '';
-      $('menu').showModal();
-    };
-    return row;
+    line.cells[2].append(button);
+    line.className = 'act';
+    line.onclick = () => openMenu(item);
+    return line;
   });
-  if (!rows.length) {
-    const row = document.createElement('tr');
-    const cell = row.insertCell();
-    cell.colSpan = 5;
-    cell.textContent = 'Расходов пока нет';
-    rows.push(row);
+  $('rows').replaceChildren(...(lines.length ? lines : [emptyRow('Записей пока нет', 5)]));
+}
+
+const card = (title, ...children) => {
+  const box = element('div', '', 'card');
+  box.append(element('h3', title), ...children);
+  return box;
+};
+const lines = entries => {
+  const box = element('ul', '', 'list');
+  for (const [text, share] of entries) {
+    const entry = element('li', text);
+    if (share !== undefined) {
+      const meter = element('span', '', 'meter');
+      meter.setAttribute('aria-hidden', 'true');
+      const fill = element('span');
+      fill.style.width = `${Math.min(100, share)}%`;
+      meter.append(fill);
+      entry.append(meter);
+    }
+    box.append(entry);
   }
-  $('rows').replaceChildren(...rows);
+  return box;
+};
+const breakdown = (list, empty) => {
+  if (!list.length) return element('p', empty);
+  const groups = new Map();
+  for (const item of list) groups.set(item.category, (groups.get(item.category) ?? 0) + item.kopecks);
+  const total = sum(list);
+  return lines([...groups].sort((a, b) => b[1] - a[1]).map(([name, value]) => {
+    const share = Math.round(value / total * 100);
+    return [`${name}: ${money(value)}, ${share}%`, share];
+  }));
+};
+const bounds = (year, mon, index) => {
+  const prefix = `${year}-${pad(mon)}`;
+  const last = daysIn(year, mon);
+  if (index === null) return [`${prefix}-01`, `${prefix}-${last}`];
+  return [`${prefix}-${pad(index * 5 + 1)}`, `${prefix}-${pad(index === 5 ? last : index * 5 + 5)}`];
+};
+const within = (list, from, to) => list.filter(item => item.date >= from && item.date <= to);
+const span = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
+
+async function renderStats(now) {
+  const [spentAll, plannedAll, incomeAll] = await Promise.all(Object.keys(KINDS).map(load));
+  const prefix = `${viewYear}-${pad(month)}`;
+  const chosen = statsPeriod ?? (now.startsWith(prefix) ? String(periodIndex(now)) : '');
+  const index = chosen === '' ? null : Number(chosen);
+  fillPeriods($('statsSel'), chosen);
+  const [from, to] = bounds(viewYear, month, index);
+  const forecast = from > now;
+  const end = forecast || to < now ? to : now;
+  const spent = within(spentAll, from, end);
+  const income = within(incomeAll, from, end);
+  const planned = within(plannedAll, from, to);
+  const expected = forecast ? [] : within(incomeAll, from, to).filter(item => item.date > end);
+  const balance = sum(income) - sum(spent) - (forecast ? sum(planned) : 0);
+  const rangeName = index === null ? names[month - 1].toLowerCase() : `период ${periodLabel(viewYear, month, index)}`;
+  const label = forecast ? `Прогноз баланса за ${rangeName}` : `Баланс за ${rangeName}${to > now ? ' на сегодня' : ''}`;
+  setTotal('bal', label, balance);
+  const notes = [];
+  if (forecast) notes.push('Это будущее: посчитаны ожидаемые доходы и запланированные расходы.');
+  if (expected.length) notes.push(`Ещё ожидается доходов: ${money(sum(expected))}.`);
+  if (!forecast && planned.length) notes.push(`Запланировано расходов: ${money(sum(planned))}. С ними останется ${money(balance - sum(planned))}.`);
+  $('balNote').textContent = notes.join(' ');
+
+  const closest = list => list
+    .filter(item => item.date.startsWith(prefix))
+    .sort((a, b) => Math.abs(Date.parse(a.date) - Date.parse(now)) - Math.abs(Date.parse(b.date) - Date.parse(now)) || stamp(a).localeCompare(stamp(b)))
+    .slice(0, 5)
+    .sort(sorters['date-asc'])
+    .map(item => `${human(item.date)}, ${titleOf(item)}, ${money(item.kopecks)}${item.kind === 'future' ? ', план' : ''}`);
+  const left = closest([...spentAll, ...plannedAll]);
+  const right = closest(incomeAll);
+  const count = Math.max(left.length, right.length);
+  $('near').replaceChildren(...(count ? Array.from({ length: count }, (_, i) => row([left[i] ?? '', right[i] ?? ''])) : [emptyRow('Записей за этот месяц нет', 2)]));
+
+  const share = sum(income) ? Math.round(sum(spent) / sum(income) * 100) : null;
+  const parts = [
+    card('Итоги', lines([[`Доходы: ${money(sum(income))}`], [`Расходы: ${money(sum(spent))}`], [`Запланировано: ${money(sum(planned))}`]])),
+    card('Доля расходов в доходах', share === null ? element('p', 'Доходов нет, долю посчитать не из чего') : lines([[share > 100 ? `Расходы больше доходов на ${money(sum(spent) - sum(income))}` : `Потрачено ${share}% доходов`, share]])),
+    card('Расходы по категориям', breakdown(spent, 'Расходов нет')),
+    card('Доходы по категориям', breakdown(income, 'Доходов нет'))
+  ];
+  if (index === null) {
+    const table = element('table');
+    table.setAttribute('aria-label', 'Доходы и расходы по периодам');
+    const head = table.createTHead().insertRow();
+    for (const text of ['Период', 'Доходы', 'Расходы']) {
+      const cell = element('th', text);
+      cell.scope = 'col';
+      head.append(cell);
+    }
+    table.createTBody().append(...[0, 1, 2, 3, 4, 5].map(i => {
+      const [a, b] = bounds(viewYear, month, i);
+      const last = forecast || b < end ? b : end;
+      return row([periodLabel(viewYear, month, i), money(sum(within(incomeAll, a, last))), money(sum(within(spentAll, a, last)))]);
+    }));
+    parts.push(card('По периодам', table));
+  }
+  const facts = [];
+  if (!forecast) {
+    const back = index === null || index === 0;
+    const prevYear = back && month === 1 ? viewYear - 1 : viewYear;
+    const prevMonth = back ? (month + 10) % 12 + 1 : month;
+    const before = within(spentAll, ...bounds(prevYear, prevMonth, index === null ? null : (index + 5) % 6));
+    const unit = index === null ? 'месяц' : 'период';
+    const diff = sum(spent) - sum(before);
+    const start = to > now ? 'Пока расходы' : 'Расходы';
+    if (!before.length) facts.push([`За прошлый ${unit} расходов нет, сравнивать не с чем`]);
+    else facts.push([diff ? `${start} ${diff > 0 ? 'больше' : 'меньше'}, чем за прошлый ${unit}, на ${money(Math.abs(diff))}` : `${start} такие же, как за прошлый ${unit}`]);
+    if (spent.length) {
+      const top = spent.reduce((a, b) => b.kopecks > a.kopecks ? b : a);
+      facts.push([`В среднем в день: ${money(Math.round(sum(spent) / span(from, end) / 100) * 100)}`], [`Самая крупная трата: ${titleOf(top)}, ${money(top.kopecks)}`]);
+    }
+    if (from <= now && now <= to) {
+      const free = balance - sum(planned);
+      facts.push([free > 0 ? `Свободно на каждый оставшийся день: ${money(Math.floor(free / span(now, to) / 100) * 100)}` : free < 0 ? `Не хватает ${money(-free)}` : 'Свободных денег не осталось']);
+    }
+    parts.push(card('Наблюдения', lines(facts)));
+  }
+  $('details').replaceChildren(...parts);
+}
+
+function openMenu(item) {
+  picked = item;
+  const config = KINDS[item.kind];
+  const series = Boolean(item.series);
+  $('menuTitle').textContent = `${titleOf(item)}, ${money(item.kopecks)}`;
+  $('mMove').hidden = $('mDate').hidden = item.kind !== 'future';
+  $('mEditAll').hidden = $('mDelAll').hidden = !series;
+  $('mEdit').textContent = series ? 'Редактировать только эту запись' : 'Редактировать';
+  $('mDel').textContent = series ? 'Удалить только эту запись' : config.del;
+  $('menu').returnValue = '';
+  $('menu').showModal();
 }
 
 async function renderCategories(selected) {
-  const saved = (await all('categories')).map(c => c.name);
+  const saved = (await all(KINDS[kind].cats)).map(c => c.name);
   if (selected && !saved.includes(selected)) saved.push(selected);
   saved.sort((a, b) => a.localeCompare(b, 'ru'));
   $('category').replaceChildren(...(saved.length ? saved.map(n => new Option(n, n)) : [new Option('Нет категорий', '')]));
   if (selected) $('category').value = selected;
 }
 
-let errorTimer;
 const unmark = (...ids) => {
   clearTimeout(errorTimer);
   for (const id of ids) {
@@ -350,61 +595,135 @@ const show = adding => {
   $('home').hidden = adding;
   $('bar').hidden = adding;
   $('add').hidden = !adding;
-  $(adding ? 'addTitle' : 'homeTitle').focus();
+  document.querySelector('main').scrollTop = 0;
+  $(adding ? 'addTitle' : 'pageTitle').focus();
 };
-const updatePeriod = () => {
+
+const fits = {
+  week: n => n % 7 === 0,
+  twoweeks: n => n % 14 === 0,
+  period: (n, day) => day.getDate() % 5 === 1 && day.getDate() <= 26,
+  s52: (n, day) => day.getDay() % 6 !== 0,
+  s22: n => n % 4 < 2,
+  s13: n => n % 4 === 0
+};
+const occurrences = (start, freq, months) => {
+  const [y, m, d] = start.split('-').map(Number);
+  const wanted = isoOf(new Date(y, m - 1 + months, 0));
+  const end = wanted < lastDay() ? wanted : lastDay();
+  const found = [];
+  if (freq === 'month') {
+    for (let i = 0; i < months; i++) {
+      const value = isoOf(new Date(y, m - 1 + i, Math.min(d, daysIn(y, m + i))));
+      if (value <= end) found.push(value);
+    }
+    return found;
+  }
+  for (let n = 0; ; n++) {
+    const day = new Date(y, m - 1, d + n);
+    const value = isoOf(day);
+    if (value > end) return found;
+    if (fits[freq](n, day)) found.push(value);
+  }
+};
+
+const isRegular = () => kind === 'income' && !editing && document.querySelector('[name=type]:checked').value === 'regular';
+const chosenDates = () => occurrences($('date').value, document.querySelector('[name=freq]:checked').value, Number($('months').value));
+const parseAmount = () => {
+  const raw = $('amount').value.replace(/\s/g, '').replace(',', '.');
+  return /^\d{1,9}(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : 0;
+};
+const updateForm = () => {
   const iso = $('date').value;
   $('period').value = iso ? period(iso) : '';
   $('dateBtn').textContent = `Дата: ${human(iso)}, изменить`;
+  const regular = isRegular();
+  $('regular').hidden = !regular;
+  const shift = regular && document.querySelector('[name=freq]:checked').value.startsWith('s');
+  $('amountLabel').textContent = shift ? 'Сумма за одну смену, рублей' : regular ? 'Сумма одной выплаты, рублей' : 'Сумма, рублей';
+  if (!regular) return;
+  const dates = iso >= firstDay() && iso <= lastDay() ? chosenDates() : [];
+  const total = parseAmount() * dates.length;
+  $('preview').textContent = dates.length
+    ? `Выплат: ${dates.length}, с ${human(dates[0])} по ${human(dates.at(-1))}${total ? `, всего ${money(total)}` : ''}`
+    : 'В выбранный срок не попадает ни одной выплаты';
 };
-const firstDay = () => `${Number(today().slice(0, 4)) - 1}-01-01`;
-const lastDay = () => `${Number(today().slice(0, 4)) + 1}-12-31`;
 
-const openForm = async (item = null) => {
+const openForm = async (item = null, wholeSeries = false) => {
   editing = item;
+  following = wholeSeries;
+  if (item) kind = item.kind;
   $('form').reset();
   clearForm();
-  $('addTitle').textContent = item ? 'Редактирование расхода' : future ? 'Новый будущий расход' : 'Новый расход';
-  $('save').textContent = item ? 'Сохранить изменения' : future ? 'Добавить будущие расходы' : 'Добавить расходы';
-  $('whatLabel').textContent = future ? 'Название будущего расхода' : 'Название расхода';
-  $('dateField').hidden = future;
-  $('dateBtn').hidden = !future;
+  const income = kind === 'income';
+  const ahead = kind === 'future';
+  $('addTitle').textContent = following ? 'Редактирование серии' : item ? 'Редактирование записи' : income ? 'Новый доход' : ahead ? 'Новый будущий расход' : 'Новый расход';
+  $('save').textContent = item ? 'Сохранить изменения' : KINDS[kind].add;
+  $('whatLabel').textContent = income ? 'Название дохода' : ahead ? 'Название будущего расхода' : 'Название расхода';
+  $('dateField').hidden = ahead || following;
+  $('dateBtn').hidden = !ahead || following;
+  $('periodField').hidden = following;
+  $('typeSet').hidden = !income || Boolean(item);
   $('date').min = firstDay();
-  $('date').max = today();
+  $('date').max = income ? lastDay() : today();
   $('date').value = item?.date ?? today();
   $('time').value = item ? item.time ?? '' : clock();
   $('what').value = item?.name ?? '';
   $('amount').value = item ? String(item.kopecks / 100).replace('.', ',') : '';
-  updatePeriod();
+  updateForm();
   await renderCategories(item?.category);
   show(true);
 };
 $('open').onclick = () => openForm();
 $('back').onclick = () => show(false);
-$('date').oninput = updatePeriod;
-$('sort').onchange = render;
-$('periodSel').onchange = () => { periodFilter = $('periodSel').value; render(); };
+for (const id of ['date', 'months', 'amount']) $(id).addEventListener('input', updateForm);
+for (const input of document.querySelectorAll('[name=type],[name=freq]')) input.onchange = updateForm;
 
-$('form').onsubmit = async event => {
-  event.preventDefault();
+const save = async () => {
   clearForm();
-  const raw = $('amount').value.replace(/\s/g, '').replace(',', '.');
-  const kopecks = /^\d{1,9}(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : 0;
   const date = $('date').value;
-  const wrong = !date || date < firstDay() || (date !== editing?.date && (future ? date < today() || date > lastDay() : date > today()));
-  if (wrong) return fail($(future ? 'dateBtn' : 'date'), future ? 'Выберите сегодняшнюю или будущую дату' : 'Дата должна быть не позже сегодня и не раньше прошлого года');
+  const changed = date !== editing?.date;
+  const max = kind === 'now' ? today() : lastDay();
+  const wrong = !date || date < firstDay() || (changed && (date > max || (kind === 'future' && date < today())));
+  const hint = { now: 'Дата должна быть не позже сегодня и не раньше прошлого года', future: 'Выберите сегодняшнюю или будущую дату', income: 'Дата должна быть с прошлого по следующий год' };
+  if (wrong) return fail($(kind === 'future' ? 'dateBtn' : 'date'), hint[kind]);
   if (!$('time').value) return fail($('time'), 'Укажите время');
+  const regular = isRegular();
+  const dates = regular ? chosenDates() : [date];
+  if (!dates.length) return fail($('date'), 'В выбранный срок нет ни одной выплаты, измените дату или срок');
   const name = $('what').value.trim();
   if (!name) return fail($('what'), 'Укажите название');
-  if (!$('category').value) return fail($('category'), 'Сначала добавьте категорию');
+  const category = $('category').value;
+  if (!category) return fail($('category'), 'Сначала добавьте категорию');
+  const kopecks = parseAmount();
   if (!kopecks) return fail($('amount'), 'Введите сумму больше нуля, например 250 или 99,90');
-  const item = { ...editing, date, time: $('time').value, planned: future, name, category: $('category').value, kopecks };
-  const edited = Boolean(editing);
-  await run('expenses', 'readwrite', tx => tx.objectStore('expenses').put(item));
-  goTo(date);
+  const { store } = KINDS[kind];
+  const changes = { time: $('time').value, name, category, kopecks };
+  const existing = following ? (await all(store)).filter(e => e.series === editing.series && e.date >= editing.date) : [];
+  const series = regular ? crypto.randomUUID() : undefined;
+  await run(store, 'readwrite', tx => {
+    const target = tx.objectStore(store);
+    if (following) for (const item of existing) target.put({ ...item, ...changes });
+    else if (editing) target.put({ id: editing.id, ...clean({ ...editing, ...changes, date }) });
+    else for (const day of dates) target.add(clean({ ...changes, date: day, series }));
+  });
+  const message = editing ? 'Изменения сохранены' : regular ? `Добавлено выплат: ${dates.length}` : `Добавлено: ${name}, ${money(kopecks)}`;
+  goTo(following ? editing.date : dates[0]);
   await render();
   show(false);
-  announce(edited ? 'Изменения сохранены' : `Добавлено: ${name}, ${money(kopecks)}`);
+  announce(message);
+};
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  if (busy) return;
+  busy = true;
+  try {
+    await save();
+  } catch {
+    fail($('save'), 'Не получилось сохранить, попробуйте ещё раз');
+  } finally {
+    busy = false;
+  }
 };
 
 $('newCat').onclick = () => {
@@ -417,71 +736,34 @@ $('catCancel').onclick = () => $('catDialog').close();
 $('catForm').onsubmit = async event => {
   event.preventDefault();
   unmark('catName');
+  const store = KINDS[kind].cats;
   const name = $('catName').value.trim();
-  const exists = (await all('categories')).some(c => c.name.toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'));
+  const exists = (await all(store)).some(c => c.name.toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'));
   if (!name || exists) return mark($('catName'), 'catError', name ? 'Такая категория уже есть' : 'Введите имя категории');
-  await run('categories', 'readwrite', tx => tx.objectStore('categories').add({ name }));
+  await run(store, 'readwrite', tx => tx.objectStore(store).put({ name }));
   await renderCategories(name);
   $('catDialog').close();
   $('category').focus();
   announce(`Категория ${name} добавлена`);
 };
 $('delCat').onclick = async () => {
+  const store = KINDS[kind].cats;
   const name = $('category').value;
   if (!name) return announce('Удалять нечего');
-  if (!(await all('categories')).some(c => c.name === name)) return announce(`Категории ${name} уже нет в списке, удалять нечего`);
+  if (!(await all(store)).some(c => c.name === name)) return announce(`Категории ${name} уже нет в списке, удалять нечего`);
   if (!await ask(`Удалить категорию ${name}?`, 'Да, удалить')) return;
-  await run('categories', 'readwrite', tx => tx.objectStore('categories').delete(name));
+  await run(store, 'readwrite', tx => tx.objectStore(store).delete(name));
   await renderCategories();
   announce(`Категория ${name} удалена`);
 };
 
-$('clear').onclick = async () => {
-  if (!await ask('Удалить все расходы и категории?', 'Да, удалить всё')) return;
-  await run(['expenses', 'categories'], 'readwrite', tx => {
-    tx.objectStore('expenses').clear();
-    tx.objectStore('categories').clear();
-  });
-  await render();
-  announce('Все данные удалены');
-};
-
-const goTo = iso => {
-  [viewYear, month] = iso.split('-').map(Number);
-  periodFilter = '';
-  $('month').value = month;
-};
-$('month').replaceChildren(...names.map((name, i) => new Option(name, i + 1)));
-$('month').value = month;
-$('month').onchange = () => { month = Number($('month').value); periodFilter = ''; render(); };
-$('ySel').onchange = () => { viewYear = Number($('ySel').value); periodFilter = ''; render(); };
-
-const selectTab = async next => {
-  future = next;
-  for (const [id, on] of [['tabNow', !next], ['tabFuture', next]]) {
-    $(id).setAttribute('aria-selected', on);
-    $(id).tabIndex = on ? 0 : -1;
-    if (on) $('panel').setAttribute('aria-labelledby', id);
-  }
-  await render();
-};
-$('tabNow').onclick = () => selectTab(false);
-$('tabFuture').onclick = () => selectTab(true);
-document.querySelector('[role=tablist]').onkeydown = event => {
-  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-  const id = future ? 'tabNow' : 'tabFuture';
-  $(id).focus();
-  $(id).click();
-};
-
 const openDate = (iso, item = null) => {
   moving = item;
-  const now = Number(today().slice(0, 4));
   const [y, m, d] = (iso < today() ? today() : iso).split('-').map(Number);
   unmark('day', 'mon');
   $('day').value = d;
   $('mon').value = m;
-  $('year').replaceChildren(new Option(now, now), new Option(now + 1, now + 1));
+  $('year').replaceChildren(...[0, 1].map(shift => new Option(thisYear() + shift, thisYear() + shift)));
   $('year').value = y;
   $('dateError').textContent = '';
   $('dateDialog').showModal();
@@ -501,13 +783,13 @@ $('dateForm').onsubmit = async event => {
   $('dateDialog').close();
   if (!moving) {
     $('date').value = iso;
-    updatePeriod();
+    updateForm();
     return;
   }
-  await run('expenses', 'readwrite', tx => tx.objectStore('expenses').put({ ...moving, date: iso }));
+  await run('planned', 'readwrite', tx => tx.objectStore('planned').put({ id: moving.id, ...clean({ ...moving, date: iso }) }));
   goTo(iso);
   await render();
-  $('tabFuture').focus();
+  $('tab-future').focus();
   announce(`Расход перенесён на ${human(iso)}`);
 };
 
@@ -516,27 +798,78 @@ $('menu').onclose = async () => {
   const item = picked;
   if (!action) return;
   if (action === 'date') return openDate(item.date, item);
-  if (action === 'edit') return openForm(item);
-  if (action === 'del' && !await ask(`Удалить расход ${item.name ?? 'Без названия'}?`, 'Да, удалить')) return;
-  await run('expenses', 'readwrite', tx => {
-    const store = tx.objectStore('expenses');
-    if (action === 'del') return store.delete(item.id);
+  if (action === 'edit' || action === 'editAll') return openForm(item, action === 'editAll');
+  const { store } = KINDS[item.kind];
+  let message = 'Запись удалена';
+  if (action === 'move') {
     const late = stamp(item) > `${today()}T${clock()}`;
-    return store.put({ ...item, planned: false, ...(late && { date: today(), time: clock() }) });
-  });
-  if (action === 'move') goTo(item.date < today() ? item.date : today());
+    const moved = clean({ ...item, ...(late && { date: today(), time: clock() }) });
+    await run(['planned', 'expenses'], 'readwrite', tx => {
+      tx.objectStore('expenses').add(moved);
+      tx.objectStore('planned').delete(item.id);
+    });
+    goTo(moved.date);
+    message = 'Расход добавлен в текущие';
+  } else {
+    const rest = action === 'delAll' ? (await all(store)).filter(e => e.series === item.series && e.date >= item.date) : [item];
+    const question = action === 'delAll' ? `Удалить ${titleOf(item)} начиная с ${human(item.date)}? Записей: ${rest.length}` : `Удалить ${titleOf(item)} за ${human(item.date)}?`;
+    if (!await ask(question, 'Да, удалить')) return;
+    await run(store, 'readwrite', tx => {
+      for (const e of rest) tx.objectStore(store).delete(e.id);
+    });
+    if (rest.length > 1) message = `Удалено записей: ${rest.length}`;
+  }
   await render();
-  $(future ? 'tabFuture' : 'tabNow').focus();
-  announce(action === 'del' ? 'Расход удалён' : 'Расход добавлен в текущие');
+  $(`tab-${kind}`).focus();
+  announce(message);
 };
 
+const selectTab = type => {
+  kind = type;
+  periodFilter = '';
+  render();
+};
+for (const type of Object.keys(KINDS)) $(`tab-${type}`).onclick = () => selectTab(type);
+const selectView = next => {
+  view = next;
+  for (const [id, active] of [['navBudget', next === 'budget'], ['navStats', next === 'stats']]) {
+    $(id).setAttribute('aria-selected', active);
+    $(id).tabIndex = active ? 0 : -1;
+  }
+  document.querySelector('main').scrollTop = 0;
+  render();
+};
+$('navBudget').onclick = () => selectView('budget');
+$('navStats').onclick = () => selectView('stats');
+for (const list of document.querySelectorAll('[role=tablist]')) {
+  list.onkeydown = event => {
+    const tabs = [...list.children];
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    const next = tabs[(tabs.indexOf(event.target) + step + tabs.length) % tabs.length];
+    next.focus();
+    next.click();
+  };
+}
+$('sort').onchange = render;
+$('periodSel').onchange = () => { periodFilter = $('periodSel').value; render(); };
+$('statsSel').onchange = () => { statsPeriod = $('statsSel').value; render(); };
+$('month').replaceChildren(...names.map((name, i) => new Option(name, i + 1)));
+$('month').value = month;
+$('month').onchange = () => { goTo(`${viewYear}-${$('month').value}`); render(); };
+$('ySel').onchange = () => { goTo(`${$('ySel').value}-${month}`); render(); };
+
 const purge = async () => {
-  const old = (await all('expenses')).filter(e => e.date < firstDay());
-  if (!old.length) return;
-  await run('expenses', 'readwrite', tx => {
-    for (const item of old) tx.objectStore('expenses').delete(item.id);
-  });
-  announce(`Удалены записи старше прошлого года: ${old.length}`);
+  let removed = 0;
+  for (const { store } of Object.values(KINDS)) {
+    const old = (await all(store)).filter(e => e.date < firstDay());
+    if (!old.length) continue;
+    await run(store, 'readwrite', tx => {
+      for (const item of old) tx.objectStore(store).delete(item.id);
+    });
+    removed += old.length;
+  }
+  if (removed) announce(`Удалены записи старше прошлого года: ${removed}`);
 };
 
 const protect = async () => {
@@ -557,8 +890,17 @@ $('dataToggle').onclick = () => {
   $('dataPanel').hidden = !open;
   $('dataToggle').setAttribute('aria-expanded', open);
 };
+$('clear').onclick = async () => {
+  if (!await ask('Удалить все расходы, доходы и категории?', 'Да, удалить всё')) return;
+  await run(STORES, 'readwrite', tx => {
+    for (const store of STORES) tx.objectStore(store).clear();
+  });
+  await render();
+  announce('Все данные удалены');
+};
 $('export').onclick = async () => {
-  const data = { app: 'expense-tracker', version: 1, expenses: await all('expenses'), categories: await all('categories') };
+  const data = { app: 'expense-tracker', version: 2 };
+  for (const store of STORES) data[store] = await all(store);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   link.download = `expense-tracker-${today()}.json`;
@@ -568,36 +910,52 @@ $('export').onclick = async () => {
 };
 const isText = (value, max = 60) => typeof value === 'string' && value.trim() !== '' && value.length <= max;
 const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
-const isExpense = e => isDate(e?.date) && /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(e.time ?? '') && (e.name === undefined || isText(e.name)) && isText(e.category, 40) && Number.isSafeInteger(e.kopecks) && e.kopecks > 0;
+const isRecord = e => isDate(e?.date) && /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(e.time ?? '') && (e.name === undefined || isText(e.name)) && isText(e.category, 40) && Number.isSafeInteger(e.kopecks) && e.kopecks > 0 && (e.series === undefined || isText(e.series));
+const parseFile = text => {
+  const data = JSON.parse(text);
+  if (data.app !== 'expense-tracker' || ![1, 2].includes(data.version)) throw new Error();
+  const sets = data.version === 2 ? data : {
+    expenses: data.expenses.filter(e => !e.planned),
+    planned: data.expenses.filter(e => e.planned),
+    incomes: [],
+    categories: data.categories,
+    incomeCategories: []
+  };
+  const valid = STORES.every(store => sets[store].every(e => store.endsWith('ategories') ? isText(e?.name, 40) : isRecord(e)));
+  if (!valid) throw new Error();
+  return sets;
+};
 $('import').onclick = () => $('file').click();
 $('file').onchange = async () => {
   const [file] = $('file').files;
   $('file').value = '';
   if (!file) return;
-  let data;
+  let sets;
   try {
-    data = JSON.parse(await file.text());
-    if (data.app !== 'expense-tracker' || !data.expenses.every(isExpense) || !data.categories.every(c => isText(c?.name, 40))) throw new Error();
+    sets = parseFile(await file.text());
   } catch {
     return announce('Не получилось загрузить: это не файл данных трекера или он повреждён');
   }
-  const items = data.expenses.filter(e => e.date >= firstDay() && e.date <= lastDay());
-  const skipped = data.expenses.length - items.length;
-  if (!items.length) {
-    return announce(`Загружать нечего: ${skipped ? `все записи в файле (${skipped}) не подходят по годам` : 'в файле нет расходов'}. Текущие данные не изменены`);
+  const records = Object.values(KINDS).map(config => config.store);
+  const kept = Object.fromEntries(records.map(store => [store, sets[store].filter(e => e.date >= firstDay() && e.date <= lastDay())]));
+  const total = records.reduce((n, store) => n + sets[store].length, 0);
+  const loaded = records.reduce((n, store) => n + kept[store].length, 0);
+  const skipped = total - loaded;
+  if (!loaded) {
+    return announce(`Загружать нечего: ${skipped ? `все записи в файле (${skipped}) не подходят по годам` : 'в файле нет записей'}. Текущие данные не изменены`);
   }
   const note = skipped ? `. Не загрузятся из-за ограничения по годам: ${skipped}` : '';
-  if (!await ask(`Заменить все данные данными из файла? Записей: ${items.length}${note}`, 'Да, заменить')) return;
-  await run(['expenses', 'categories'], 'readwrite', tx => {
-    tx.objectStore('expenses').clear();
-    tx.objectStore('categories').clear();
-    for (const { date, time, planned, name, category, kopecks } of items) {
-      tx.objectStore('expenses').add({ date, time, planned: planned === true, name, category, kopecks });
+  if (!await ask(`Заменить все данные данными из файла? Записей: ${loaded}${note}`, 'Да, заменить')) return;
+  await run(STORES, 'readwrite', tx => {
+    for (const store of STORES) {
+      const target = tx.objectStore(store);
+      target.clear();
+      if (records.includes(store)) for (const item of kept[store]) target.add(clean(item));
+      else for (const { name } of sets[store]) target.put({ name });
     }
-    for (const { name } of data.categories) tx.objectStore('categories').put({ name });
   });
   await render();
-  announce(`Данные загружены, записей: ${items.length}`);
+  announce(`Данные загружены, записей: ${loaded}`);
 };
 
 document.addEventListener('visibilitychange', async () => {
