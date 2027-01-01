@@ -78,6 +78,8 @@ dialog h2{overflow-wrap:anywhere;margin-block-start:0}
 .total .sr,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:30rem){main{padding-inline:.4rem}#rows,#tableHead{font-size:.7rem}th,td{padding:.35rem .12rem}.cats{grid-template-columns:.8fr 1.7fr .8fr}#regular fieldset{grid-template-columns:1fr}}
 @media(max-width:22.5rem){main{padding-inline:.25rem}#rows,#tableHead{font-size:.65rem}.cats button{font-size:.7rem}.cats select{padding-inline:.25rem}.tabs button{font-size:.75rem}}
+.check{display:flex;gap:.6rem;align-items:center;min-height:2.75rem;margin-block-end:1rem}
+.check input{width:1.35rem;height:1.35rem;min-height:0;accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -126,6 +128,7 @@ dialog h2{overflow-wrap:anywhere;margin-block-start:0}
 </div>
 <div id="stats" role="tabpanel" aria-labelledby="navStats" hidden>
 <label class="field">Период статистики<select id="statsSel"></select></label>
+<label class="check"><input type="checkbox" id="withFuture" checked>Учитывать будущие доходы</label>
 <p class="total balance"><span class="sr" id="balText"></span><span id="balLabel" aria-hidden="true"></span><strong id="balSum" aria-hidden="true"></strong></p>
 <p class="note" id="balNote"></p>
 <h2>Расходы и доходы</h2>
@@ -311,13 +314,14 @@ const announce = text => {
 };
 
 const connect = () => new Promise((resolve, reject) => {
-  const request = indexedDB.open('expense-tracker', 2);
+  const request = indexedDB.open('expense-tracker', 3);
   request.onupgradeneeded = event => {
     const base = request.result;
     for (const name of STORES) {
       if (base.objectStoreNames.contains(name)) continue;
       base.createObjectStore(name, name.endsWith('ategories') ? { keyPath: 'name' } : { keyPath: 'id', autoIncrement: true });
     }
+    if (!base.objectStoreNames.contains('settings')) base.createObjectStore('settings', { keyPath: 'key' });
     if (event.oldVersion !== 1) return;
     const tx = request.transaction;
     tx.objectStore('expenses').openCursor().onsuccess = ({ target }) => {
@@ -490,18 +494,43 @@ async function renderStats(now) {
   const [from, to] = bounds(viewYear, month, index);
   const forecast = from > now;
   const end = forecast || to < now ? to : now;
+  const saved = await run('settings', 'readonly', tx => tx.objectStore('settings').get('futureIncome'));
+  const include = saved?.value ?? true;
+  $('withFuture').checked = include;
+  const counts = item => due(item) || (forecast && include);
   const spent = within(spentAll, from, end);
-  const income = within(incomeAll, from, end).filter(item => forecast || due(item));
+  const income = within(incomeAll, from, end).filter(counts);
   const planned = within(plannedAll, from, to);
-  const expected = forecast ? [] : within(incomeAll, from, to).filter(item => !due(item));
+  const expected = forecast || !include ? [] : within(incomeAll, from, to).filter(item => !due(item));
   const balance = sum(income) - sum(spent) - (forecast ? sum(planned) : 0);
+  const outlook = forecast ? balance : balance + sum(expected) - sum(planned);
   const rangeName = index === null ? names[month - 1].toLowerCase() : `период ${periodLabel(viewYear, month, index)}`;
   const label = forecast ? `Прогноз баланса за ${rangeName}` : `Баланс за ${rangeName}${to > now ? ' на сегодня' : ''}`;
   setTotal('bal', label, balance);
   const notes = [];
-  if (forecast) notes.push('Это будущее: посчитаны ожидаемые доходы и запланированные расходы.');
-  if (expected.length) notes.push(`Ещё ожидается доходов: ${money(sum(expected))}.`);
-  if (!forecast && planned.length) notes.push(`Запланировано расходов: ${money(sum(planned))}. С ними останется ${money(balance - sum(planned))}.`);
+  if (forecast) {
+    notes.push(include ? 'Это будущее: посчитаны ожидаемые доходы и запланированные расходы.' : 'Это будущее: посчитаны только запланированные расходы, будущие доходы выключены.');
+  } else if (expected.length || planned.length) {
+    if (expected.length) notes.push(`Ещё ожидается доходов: ${money(sum(expected))}.`);
+    if (planned.length) notes.push(`Запланировано расходов: ${money(sum(planned))}.`);
+    notes.push(`С ними останется ${money(outlook)}.`);
+  }
+  let shortage = false;
+  if (include) {
+    let running = forecast ? 0 : balance;
+    const events = [
+      ...(forecast ? income : expected).map(item => ({ ...item, delta: item.kopecks })),
+      ...planned.map(item => ({ ...item, delta: -item.kopecks }))
+    ].sort((a, b) => stamp(a).localeCompare(stamp(b)) || b.delta - a.delta);
+    for (const event of events) {
+      running += event.delta;
+      if (event.delta < 0 && running < 0) {
+        shortage = true;
+        notes.push(`Внимание: на расход ${titleOf(event)} ${human(event.date)} в ${event.time || '00:00'} не хватит ${money(-running)}.`);
+        break;
+      }
+    }
+  }
   $('balNote').textContent = notes.join(' ');
 
   const closest = list => list
@@ -534,7 +563,7 @@ async function renderStats(now) {
     table.createTBody().append(...[0, 1, 2, 3, 4, 5].map(i => {
       const [a, b] = bounds(viewYear, month, i);
       const last = forecast || b < end ? b : end;
-      return row([periodLabel(viewYear, month, i), money(sum(within(incomeAll, a, last).filter(item => forecast || due(item)))), money(sum(within(spentAll, a, last)))]);
+      return row([periodLabel(viewYear, month, i), money(sum(within(incomeAll, a, last).filter(counts))), money(sum(within(spentAll, a, last)))]);
     }));
     parts.push(card('По периодам', table));
   }
@@ -554,8 +583,10 @@ async function renderStats(now) {
       facts.push([`В среднем в день: ${money(Math.round(sum(spent) / span(from, end) / 100) * 100)}`], [`Самая крупная трата: ${titleOf(top)}, ${money(top.kopecks)}`]);
     }
     if (from <= now && now <= to) {
-      const free = balance - sum(planned);
-      facts.push([free > 0 ? `Свободно на каждый оставшийся день: ${money(Math.floor(free / span(now, to) / 100) * 100)}` : free < 0 ? `Не хватает ${money(-free)}` : 'Свободных денег не осталось']);
+      const prefixText = expected.length ? 'С учётом будущих доходов свободно' : 'Свободно';
+      if (outlook < 0) facts.push([`Не хватает ${money(-outlook)}`]);
+      else if (shortage) facts.push(['Деньги придут позже, чем понадобятся: смотрите предупреждение под балансом']);
+      else facts.push([outlook ? `${prefixText} на каждый оставшийся день: ${money(Math.floor(outlook / span(now, to) / 100) * 100)}` : 'Свободных денег не осталось']);
     }
     parts.push(card('Наблюдения', lines(facts)));
   }
@@ -920,6 +951,11 @@ for (const list of document.querySelectorAll('[role=tablist]')) {
 }
 $('sort').onchange = render;
 $('periodSel').onchange = () => { periodFilter = $('periodSel').value; render(); };
+$('withFuture').onchange = async () => {
+  const value = $('withFuture').checked;
+  await run('settings', 'readwrite', tx => tx.objectStore('settings').put({ key: 'futureIncome', value }));
+  await render();
+};
 $('statsSel').onchange = () => { statsPeriod = $('statsSel').value; render(); };
 $('month').replaceChildren(...names.map((name, i) => new Option(name, i + 1)));
 $('month').value = month;
@@ -1013,8 +1049,9 @@ $('dataToggle').onclick = () => {
 };
 $('clear').onclick = async () => {
   if (!await ask('Удалить все расходы, доходы и категории?', 'Да, удалить всё')) return;
-  await run(STORES, 'readwrite', tx => {
-    for (const store of STORES) tx.objectStore(store).clear();
+  const everything = [...STORES, 'settings'];
+  await run(everything, 'readwrite', tx => {
+    for (const store of everything) tx.objectStore(store).clear();
   });
   await render();
   announce('Все данные удалены');
