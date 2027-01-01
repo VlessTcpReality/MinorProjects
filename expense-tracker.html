@@ -133,7 +133,7 @@ dialog h2{overflow-wrap:anywhere;margin-block-start:0}
 <p class="note" id="balNote"></p>
 <h2>Расходы и доходы</h2>
 <div class="wrap">
-<table aria-label="Ближайшие записи месяца">
+<table aria-label="Расходы и доходы за выбранный период">
 <thead><tr><th scope="col">Расходы</th><th scope="col">Доходы</th></tr></thead>
 <tbody id="near"></tbody>
 </table>
@@ -424,11 +424,13 @@ async function renderBudget(now) {
     $(`tab-${name}`).tabIndex = active ? 0 : -1;
   }
   $('panel').setAttribute('aria-labelledby', `tab-${type}`);
-  const ahead = type === 'future';
-  $('first').textContent = `Дата: сначала ${ahead ? 'ближайшие' : 'новые'}`;
-  $('second').textContent = `Дата: сначала ${ahead ? 'дальние' : 'старые'}`;
-  $('first').previousElementSibling.value = ahead ? 'date-asc' : 'date-desc';
-  $('second').previousElementSibling.value = ahead ? 'date-desc' : 'date-asc';
+  const ascending = type !== 'now';
+  const labels = { now: ['сначала новые', 'сначала старые'], future: ['сначала ближайшие', 'сначала дальние'], income: ['по возрастанию', 'по убыванию'] }[type];
+  $('first').textContent = `Дата: ${labels[0]}`;
+  $('second').textContent = `Дата: ${labels[1]}`;
+  radios[0].value = ascending ? 'date-asc' : 'date-desc';
+  radios[1].value = ascending ? 'date-desc' : 'date-asc';
+  radios[sortChoice[type]].checked = true;
   $('open').textContent = config.add;
   const sort = document.querySelector('[name=sort]:checked').value;
   const lines = list.filter(item => periodFilter === '' || periodIndex(item.date) === index).sort(sorters[sort]).map(item => {
@@ -533,16 +535,13 @@ async function renderStats(now) {
   }
   $('balNote').textContent = notes.join(' ');
 
-  const closest = list => list
-    .filter(item => item.date.startsWith(prefix))
-    .sort((a, b) => Math.abs(Date.parse(a.date) - Date.parse(now)) - Math.abs(Date.parse(b.date) - Date.parse(now)) || stamp(a).localeCompare(stamp(b)))
-    .slice(0, 5)
+  const listed = list => within(list, from, to)
     .sort(sorters['date-asc'])
     .map(item => `${human(item.date)}, ${titleOf(item)}, ${money(item.kopecks)}${item.kind === 'future' ? ', план' : item.kind === 'income' && !due(item) ? ', ожидается' : ''}`);
-  const left = closest([...spentAll, ...plannedAll]);
-  const right = closest(incomeAll);
+  const left = listed([...spentAll, ...plannedAll]);
+  const right = listed(incomeAll);
   const count = Math.max(left.length, right.length);
-  $('near').replaceChildren(...(count ? Array.from({ length: count }, (_, i) => row([left[i] ?? '', right[i] ?? ''])) : [emptyRow('Записей за этот месяц нет', 2)]));
+  $('near').replaceChildren(...(count ? Array.from({ length: count }, (_, i) => row([left[i] ?? '', right[i] ?? ''])) : [emptyRow(`Записей за этот ${index === null ? 'месяц' : 'период'} нет`, 2)]));
 
   const share = sum(income) ? Math.round(sum(spent) / sum(income) * 100) : null;
   const parts = [
@@ -949,7 +948,10 @@ for (const list of document.querySelectorAll('[role=tablist]')) {
     next.click();
   };
 }
-$('sort').onchange = render;
+$('sort').onchange = event => {
+  sortChoice[kind] = radios.indexOf(event.target);
+  render();
+};
 $('periodSel').onchange = () => { periodFilter = $('periodSel').value; render(); };
 $('withFuture').onchange = async () => {
   const value = $('withFuture').checked;
@@ -1011,6 +1013,8 @@ const movedText = list => {
 
 let checked = nowStamp();
 let waiting = new Set();
+const sortChoice = { now: 0, future: 0, income: 0 };
+const radios = [...document.querySelectorAll('[name=sort]')];
 const idle = () => db && !document.hidden && !busy && $('add').hidden && !document.querySelector('dialog[open]');
 const tick = async (force = false) => {
   if (!idle()) return;
