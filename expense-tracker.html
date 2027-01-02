@@ -80,6 +80,8 @@ dialog h2{overflow-wrap:anywhere;margin-block-start:0}
 @media(max-width:22.5rem){main{padding-inline:.25rem}#rows,#tableHead{font-size:.65rem}.cats button{font-size:.7rem}.cats select{padding-inline:.25rem}.tabs button{font-size:.75rem}}
 .check{display:flex;gap:.6rem;align-items:center;min-height:2.75rem;margin-block-end:1rem}
 .check input{width:1.35rem;height:1.35rem;min-height:0;accent-color:var(--accent)}
+#shortBox{border-color:var(--danger)}
+#shortBox h2{margin:0 0 .6rem;font-size:1.05rem;color:var(--danger)}
 </style>
 </head>
 <body>
@@ -131,6 +133,10 @@ dialog h2{overflow-wrap:anywhere;margin-block-start:0}
 <label class="check"><input type="checkbox" id="withFuture" checked>Учитывать будущие доходы</label>
 <p class="total balance"><span class="sr" id="balText"></span><span id="balLabel" aria-hidden="true"></span><strong id="balSum" aria-hidden="true"></strong></p>
 <p class="note" id="balNote"></p>
+<div class="card" id="shortBox" hidden>
+<h2 id="shortTitle"></h2>
+<ul class="list" id="shortList"></ul>
+</div>
 <h2>Расходы и доходы</h2>
 <div class="wrap">
 <table aria-label="Расходы и доходы за выбранный период">
@@ -517,7 +523,7 @@ async function renderStats(now) {
     if (planned.length) notes.push(`Запланировано расходов: ${money(sum(planned))}.`);
     notes.push(`С ними останется ${money(outlook)}.`);
   }
-  let shortage = false;
+  const uncovered = [];
   if (include) {
     let running = forecast ? 0 : balance;
     const events = [
@@ -527,12 +533,14 @@ async function renderStats(now) {
     for (const event of events) {
       running += event.delta;
       if (event.delta < 0 && running < 0) {
-        shortage = true;
-        notes.push(`Внимание: на расход ${titleOf(event)} ${human(event.date)} в ${event.time || '00:00'} не хватит ${money(-running)}.`);
-        break;
+        const lack = Math.min(event.kopecks, -running);
+        uncovered.push(`${titleOf(event)}, ${human(event.date)} в ${event.time || '00:00'}: не хватает ${money(lack)} из ${money(event.kopecks)}`);
       }
     }
   }
+  $('shortBox').hidden = !uncovered.length;
+  $('shortTitle').textContent = `Не хватает денег на расходы: ${uncovered.length}`;
+  $('shortList').replaceChildren(...uncovered.map(text => element('li', text)));
   $('balNote').textContent = notes.join(' ');
 
   const listed = list => within(list, from, to)
@@ -584,7 +592,7 @@ async function renderStats(now) {
     if (from <= now && now <= to) {
       const prefixText = expected.length ? 'С учётом будущих доходов свободно' : 'Свободно';
       if (outlook < 0) facts.push([`Не хватает ${money(-outlook)}`]);
-      else if (shortage) facts.push(['Деньги придут позже, чем понадобятся: смотрите предупреждение под балансом']);
+      else if (uncovered.length) facts.push(['Деньги придут позже, чем понадобятся: смотрите список под балансом']);
       else facts.push([outlook ? `${prefixText} на каждый оставшийся день: ${money(Math.floor(outlook / span(now, to) / 100) * 100)}` : 'Свободных денег не осталось']);
     }
     parts.push(card('Наблюдения', lines(facts)));
